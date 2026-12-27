@@ -54,10 +54,11 @@ apply(t,n);})();
   --text:#FBFBFF;--muted:#C8CCF3;--dim:#9A9FD3;--hl:#FFFFFF;
   --accent:#FFB454;--accent-ink:#2B1A00;--accent-text:#FFC46E;--btn-bg:#FFB454;
   --good:#5BE3A8;--bad:#FFABA9;--shadow:rgba(8,10,30,.45);
-  --hero:linear-gradient(135deg,#5B47E8 0%,#8A44C9 52%,#B8407F 100%);--hero-ink:#FFFFFF;--sel:#5C61BF;
+  --sel:#5C61BF;
   --nav-bg:rgba(56,60,112,.92);--banner-bg:#524C95;
   --card-sh:0 1px 2px rgba(8,10,30,.25),0 8px 24px rgba(8,10,30,.18);
   --fig:#E9EBFF;--fig-far:#9196C8;--eq:#8E93C2;--mus:#FF7A6B;
+  --m0:#2B2F60;--mb1:#D5D8F6;--mb2:#8C92CC;--mh1:#FF9A8C;--mh2:#DE4540;--ms1:#EFB9BE;--ms2:#C27F96;--mf:#8E1D22;--mfb:#5C629F;
 }
 /* NUBE: claro (27/12/2026: rehecho; antes el fondo, las tarjetas y los bloques eran casi del mismo azul y no se distinguían).
    Fondo azul medio, tarjetas claras con borde y sombra, y cada bloque de Hoy con su propio color. Sin blanco puro en superficies grandes. */
@@ -67,10 +68,11 @@ apply(t,n);})();
   --text:#141833;--muted:#393F59;--dim:#6A7089;--hl:#141833;
   --accent:#3D4CE0;--accent-ink:#FFFFFF;--accent-text:#3943CD;--btn-bg:#3D4CE0;
   --good:#006439;--bad:#AF0532;--shadow:rgba(20,24,51,.24);
-  --hero:linear-gradient(135deg,#3341D6 0%,#7440E0 100%);--hero-ink:#FFFFFF;--sel:#C3CBFF;
+  --sel:#C3CBFF;
   --nav-bg:rgba(229,231,241,.96);--banner-bg:#CACFFA;
   --card-sh:0 1px 2px rgba(20,24,51,.18),0 6px 18px rgba(20,24,51,.16);
   --fig:#343A5C;--fig-far:#797F96;--eq:#797F96;--mus:#E0344A;
+  --m0:#4A5278;--mb1:#D3D9EC;--mb2:#98A2C8;--mh1:#FF7078;--mh2:#C01D38;--ms1:#F3B4B8;--ms2:#D07F8C;--mf:#7F0F24;--mfb:#6A749C;
 }
 /* MEDIANOCHE: azul marino con acento azul eléctrico, para quien lo prefiera oscuro (18/12/2026: fondo más claro). */
 :root[data-theme="medianoche"]{
@@ -79,10 +81,11 @@ apply(t,n);})();
   --text:#EEF2FF;--muted:#AFB9DC;--dim:#8592B8;--hl:#FFFFFF;
   --accent:#5B9BFF;--accent-ink:#06132E;--accent-text:#86B6FF;--btn-bg:#5B9BFF;
   --good:#3FDC9A;--bad:#FF8B98;--shadow:rgba(0,4,16,.5);
-  --hero:linear-gradient(135deg,#2550E6 0%,#1B63C6 45%,#0B7A8F 100%);--hero-ink:#FFFFFF;--sel:#2F58B8;
+  --sel:#2F58B8;
   --nav-bg:rgba(42,53,86,.92);--banner-bg:#2D478D;
   --card-sh:0 1px 2px rgba(0,4,16,.3),0 8px 24px rgba(0,4,16,.25);
   --fig:#E3E9FF;--fig-far:#6F7BA0;--eq:#7A86AA;--mus:#FF6B6B;
+  --m0:#1A2342;--mb1:#CDD7F5;--mb2:#7C8BBC;--mh1:#FF8E88;--mh2:#D83B47;--ms1:#E9B2BE;--ms2:#B47590;--mf:#7E1524;--mfb:#52608F;
 }*{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:16px;line-height:1.4;
@@ -464,8 +467,8 @@ details.fold[open]>summary::before{content:"▾ "}
 .goal details.fold>summary{padding:4px 0}
 .pb0{padding:9px 10px}
 /* Nombre de la sesión, justo antes de sus bloques (20/11/2026) */
-.ses-h{margin-top:18px;padding:16px 16px 14px;border-radius:var(--r2);background:var(--hero);color:var(--hero-ink);box-shadow:0 8px 22px var(--shadow)}
-.ses-h .plan-t{margin-top:0;font-size:24px;line-height:1.15;color:var(--hero-ink)}
+.ses-h{margin-top:14px;border-radius:var(--r2)}
+.ses-h .plan-t{margin-top:0;font-size:24px;line-height:1.15}
 /* Marcar un bloque como hecho a mano (20/11/2026) */
 .pb-ck{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:2px solid color-mix(in srgb,var(--muted) 60%,transparent);background:transparent;color:transparent;
   display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;cursor:pointer;padding:0;letter-spacing:0}
@@ -593,10 +596,9 @@ summary [data-ic]{display:inline-flex;align-items:center;gap:8px}
 .ses-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 18px}
 .ses-m{min-width:0}
 .ses-h .plan-t{font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1}
-.ses-sw{display:inline-flex;align-items:center;gap:7px;margin-top:12px;min-height:38px;padding:0 14px 0 11px;border:0;border-radius:999px;background:rgba(255,255,255,.2);color:var(--hero-ink);font-weight:800;font-size:13px;cursor:pointer}
-.ses-sw[aria-expanded="true"]{background:rgba(255,255,255,.34)}
-.ses-f{flex:0 0 38%;max-width:140px;border-radius:16px;background:rgba(0,0,0,.2);padding:4px}
-.ses-f{--fig:#F4F5FF;--fig-far:#C3C7EE;--eq:#D5D9F7;--line:rgba(255,255,255,.35)}
+.ses-sw{display:inline-flex;align-items:center;gap:7px;margin-top:12px;min-height:38px;padding:0 14px 0 11px;border:0;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--surface));background:var(--inset);color:var(--accent-text);font-weight:800;font-size:13px;cursor:pointer}
+.ses-sw[aria-expanded="true"]{border-color:var(--accent)}
+.ses-f{flex:0 0 43%;max-width:170px}
 .ses-o{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;animation:fadeIn .18s ease-out}
 .ses-o button{border:2px solid transparent;border-radius:var(--r2);background:color-mix(in srgb,var(--c) 18%,var(--panel));color:var(--text);font-weight:800;font-size:15px;padding:8px 6px 10px;cursor:pointer}
 .ses-o button[aria-pressed="true"]{border-color:var(--accent)}
@@ -708,9 +710,27 @@ details.inf[open]>summary::after{content:"▴"}
 .toast{white-space:normal;text-align:center;width:max-content;border-radius:20px;line-height:1.3}
 @media (max-width:385px){.ses-h .plan-t{font-size:29px}
   .item .acts{gap:5px}.item .acts .btn.small{padding:0 8px;font-size:12px}.item .acts .prfs{gap:5px}.item .acts .prf{min-width:34px;padding:0 6px}}
+/* ---------- Caja del día y dibujos de músculos (27/12/2026, 4ª versión) ----------
+   La caja lleva, muy suave, el mismo color que ese músculo en el calendario. Las fases van aparte, con su título */
+.ses-h{background:color-mix(in srgb,var(--c) 17%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 42%,var(--surface));color:var(--text)}
+.ses-k{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin-bottom:3px}
+.phs-h{margin:34px 0 0;font-size:19px;font-weight:800}
+.phs-h>.ic{width:24px!important;height:24px!important}
+#planBox .phs-h+.phs>.pb:first-child{margin-top:12px}
+.phs .pb{box-shadow:var(--card-sh)}
+.card.plan>.viewing:first-child{margin-top:0}
+.wd.td .wf{opacity:1}
+.x-add{background:var(--surface)}
+header h1{font-size:clamp(20px,6vw,25px);white-space:nowrap}
+.m-0{fill:var(--m0)}.m-b{fill:url(#mB)}.m-h{fill:url(#mH)}.m-s{fill:url(#mS)}
+.f-h,.f-s,.f-b{fill:none;stroke-width:1.1;stroke-linecap:round;stroke:var(--mf);opacity:.5}.f-b{stroke:var(--mfb);opacity:.55}
+.m-mid{fill:none;stroke:var(--m0);stroke-width:1.6}
+@media (max-width:385px){header{padding-left:14px;padding-right:12px;gap:8px}header input[type=date]{padding:8px 6px;font-size:13px}.ses-k{font-size:13px}.ses-f{flex-basis:40%}}
 </style>
 </head>
 <body>
+<!-- Degradados de los dibujos de músculos: neutro, trabajado y secundario (los colores salen del tema) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mB" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" style="stop-color:var(--mb1)"/><stop offset="1" style="stop-color:var(--mb2)"/></linearGradient><linearGradient id="mH" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" style="stop-color:var(--mh1)"/><stop offset="1" style="stop-color:var(--mh2)"/></linearGradient><linearGradient id="mS" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" style="stop-color:var(--ms1)"/><stop offset="1" style="stop-color:var(--ms2)"/></linearGradient></defs></svg>
 
 <header>
   <h1 id="headTitle">Hoy</h1>
@@ -1271,29 +1291,73 @@ const FIG_RX=[
   ['curl',/curl|b[ií]ceps|scott|predicador/],
   ['pushdown',/tr[ií]cep/]
 ];
-/* ---------- Dibujo de cada músculo (27/12/2026) ----------
-   Un cuerpo de frente o de espaldas con el músculo en rojo. Lo usan las sesiones (pierna, pecho, espalda) y los ejercicios sin dibujo propio:
-   depende solo del músculo, así que nunca puede decir una cosa distinta del nombre. */
-const BODY={
-  pecho:{z:'translate(-21 -16) scale(1.35)',s:'<path d="M58.800 41.500C52 38 43 39.500 40.500 46c-.8 7.500 7 12.500 18.300 9.500z"/><path d="M61.200 41.500C68 38 77 39.500 79.500 46c.8 7.500-7 12.500-18.300 9.500z"/>'},
-  espalda:{z:'translate(-21 -20) scale(1.35)',back:1,s:'<path d="M58.600 40C52 37.500 43 38.500 39.500 44.500 41 57 47.500 68 58.600 78z"/><path d="M61.400 40C68 37.500 77 38.500 80.500 44.500 79 57 72.500 68 61.400 78z"/>'},
-  hombro:{z:'translate(-21 -12) scale(1.35)',s:'<ellipse cx="37" cy="39.500" rx="7.500" ry="8.500"/><ellipse cx="83" cy="39.500" rx="7.500" ry="8.500"/>'},
-  biceps:{z:'translate(-21 -20) scale(1.35)',s:'<ellipse cx="32.500" cy="54" rx="5.200" ry="10.500" transform="rotate(14 32.500 54)"/><ellipse cx="87.500" cy="54" rx="5.200" ry="10.500" transform="rotate(-14 87.500 54)"/>'},
-  triceps:{z:'translate(-21 -20) scale(1.35)',back:1,s:'<ellipse cx="32.500" cy="53" rx="5.200" ry="11.500" transform="rotate(14 32.500 53)"/><ellipse cx="87.500" cy="53" rx="5.200" ry="11.500" transform="rotate(-14 87.500 53)"/>'},
-  core:{z:'translate(-21 -30) scale(1.35)',s:'<rect x="52" y="57" width="7.300" height="8" rx="2.500"/><rect x="60.700" y="57" width="7.300" height="8" rx="2.500"/><rect x="52" y="66.500" width="7.300" height="8" rx="2.500"/><rect x="60.700" y="66.500" width="7.300" height="8" rx="2.500"/><rect x="53" y="76" width="6.300" height="8" rx="2.500"/><rect x="60.700" y="76" width="6.300" height="8" rx="2.500"/>'},
-  pierna:{z:'translate(-3 -83) scale(1.05)',s:'<path d="M43.500 93c6-1 13 1 15 5-.5 13-3.500 24-7.500 30-4.500-3-8.500-20-7.500-35z"/><path d="M76.500 93c-6-1-13 1-15 5 .5 13 3.500 24 7.500 30 4.500-3 8.500-20 7.500-35z"/>'},
-  femoral:{z:'translate(-3 -83) scale(1.05)',back:1,s:'<ellipse cx="51.500" cy="90" rx="8.200" ry="7.500"/><ellipse cx="68.500" cy="90" rx="8.200" ry="7.500"/><path d="M44 100c5 2 11 2 14.500 0-.5 12-3 21-7 27-4.500-4-7.500-16-7.500-27z"/><path d="M76 100c-5 2-11 2-14.500 0 .5 12 3 21 7 27 4.500-4 7.500-16 7.500-27z"/>'},
-  gemelo:{z:'translate(-3 -83) scale(1.05)',back:1,s:'<ellipse cx="50" cy="142" rx="6" ry="11.500"/><ellipse cx="70" cy="142" rx="6" ry="11.500"/>'},
-  otro:{z:'translate(29 2) scale(.52)',s:''}
+/* ---------- Dibujo de cada músculo (rehecho el 27/12/2026, estilo lámina de anatomía) ----------
+   Medio cuerpo dibujado músculo a músculo y reflejado como en un espejo. El que se trabaja va en rojo, con sus fibras; los vecinos, en neutro.
+   Lo usan las sesiones (pierna, pecho, espalda) y los ejercicios sin dibujo propio: depende solo del músculo, así que nunca contradice al nombre.
+   Cada pieza: [músculo, contorno, fibras]. Los degradados (#mB neutro, #mH trabajado, #mS secundario) están al principio de la página. */
+const TORSO='M99.400 0H113C113 8 114 14 118 18 126 23 138 25 147 29 159 34 166 43 167 56 168 67 170 75 173 85 177 97 179 109 180 122L181 153H160C159 138 157 125 153 114 150 105 149 97 148 90 146 102 143 113 141 124 140 134 140 144 141 153H99.400z';
+const ANAT={
+  front:{sil:TORSO,p:[
+    ['neck','M101 3C104 8 108 9 111 5 111 13 108 22 103 29L101 30z',''],
+    ['bone','M104.500 30C116 27.500 130 27.500 142.500 30.500L141.500 32.800C129 30 115 30.500 104 33z',''],
+    ['trap','M113.500 11C115 18 121 22 130 25.500L114 28.500C112 23 112.500 17 113.500 11z',''],
+    ['delt','M144 31C155 33.500 163.500 42 165.500 55 166 63 164 70 160.500 75 156 66 150 59 143.500 51.500 139.500 45 139.500 36.500 144 31z','M147.500 34C155 43 160 57 161 72M152 35C160 44 164 55 163.500 66'],
+    ['pec','M102 34.500C114 31 129 31 140 34.500 138.500 41 140 46 143 50.500 130 49 115 44.500 102 39.500z','M104 36.500C116 34.500 128 35 138 38M106 39.500C118 40.500 130 42.500 139.500 45.500'],
+    ['pec','M102 41.500C116 46.500 131 51 144.500 53 148.500 58 149 64 146.500 68.500 139 78.500 124 82.500 112 79.500 105.500 77.500 102 73.500 102 68.500z','M103 47C118 51 132 54.500 146 57M103 53C118 56.500 133 59 147 61.500M103 59.500C118 63 133 65 146.500 65.500M104 66C117 70 131 71 143.500 70M107 73C118 76 129 76 138 74'],
+    ['serr','M141 80C144.500 79 147 76.500 148 73.500 149 78.500 148.500 82.500 147 86 144.500 86 142 84 141 80zM138.500 89C142 89.500 145 88.500 146.500 87 146.500 91.500 145.500 95 144 98 141 97 139 93.500 138.500 89zM137 100C140 100.500 142 100 143.500 99 143 104 142 107.500 140.500 110.500 138 108.500 137 104.500 137 100z',''],
+    ['abs','M102 83.500C107 82 112 82.500 115.500 85L115 95C111 97 106 97 102 96z',''],['abs','M102 98.500C106 99.500 111 99.500 115 97.500L115 109C111 111 106 111 102 110z',''],
+    ['abs','M102 112.500C106 113.500 111 113.500 115 111.500L114.500 124C110 126 106 126 102 125z',''],['abs','M102 127.500C106 128.500 110 128.500 114.500 126.500 114 137 111 146 107 153H102z',''],
+    ['obl','M118.500 87C125 90 131 90 136 87 136 100 135 112 134 124 133 135 132.500 144 133 153H111.500C116 143 118 131 118 118z','M119 97C125 100 131 104 135.500 110M118.500 110C124 114 130 119 134 125M118 123C123 128 128 134 132.500 141'],
+    ['bic','M152 77C157 72.500 164 73 168 78 172.500 89 174 100 173 110 169 116.500 161 116 158 110 154.500 99 152 88 152 77z','M160 77C164 88 166.500 100 165.500 112'],
+    ['arm','M159 117C164 119.500 171 118.500 174.500 113.500 177 126 178.500 139 179 153H171C170 140 166 128 159 117zM158.500 121C164 130 167.500 141 168.500 153H162C161.500 141 160.500 131 158.500 121z','']]},
+  back:{sil:TORSO,p:[
+    ['delt','M145 31.500C156 34 164.500 43 166 56 166 63 164 69.500 161.500 73.500 155 66.500 147.500 57 140 46.500 138.500 40 140.500 34.500 145 31.500z','M149 35C156 45 161 58 162 70M145 39C151 48 156 58 160 68'],
+    ['infra','M137.500 43C144 52 150.500 60 156 67.500 150 71 141 70 133.500 66 126 62 120 57.500 116.500 53 122 45.500 130 42 137.500 43z','M120 52C130 56 142 62 152 68M127 47C135 52 144 59 151 65'],
+    ['trap','M100.800 3H112C112.500 13 118 21 132 26.500 137 28.500 141 31 142.500 33.500 131 36 121 41.500 113.500 51 109 61 105 74 100.800 88z','M104 9C107 18 116 25 131 29.500M103.500 20C110 27 122 31 137 33M103 32C109 36 116 38.500 123 38.500M102.800 45C107 47 111 48 114 48M102.500 58C105 59.500 107.500 60 109.500 60'],
+    ['lat','M114.500 57C122 64.500 134 70.500 149.500 71.500 151.500 85 147 101 139 113.500 129.500 125 116 131 101.500 139 101 122 102.500 105.500 106 90 108.500 78 111 67 114.500 57z','M103 133C118 121 137 101 148.500 76M103 122C116 111 133 93 146 74M104 110C114 100 128 86 141 73M106 97C113 90 123 80 133 71M109 84C113 80 119 74 124 68'],
+    ['ere','M101 141.500C108 137.500 113.500 135 118 132.500 116.500 140 116 147 116.500 153H101z','M105 141V153M110 138.500V153'],
+    ['obl','M140 115.500C138 128 137.500 141 138.500 153H119C119 145 119.500 138 121.500 131 129 127 135.500 122 140 115.500z',''],
+    ['tri','M153 75C157.500 72.500 163 74 165 79 167 91 167.500 103 165 113 160.500 110 157 102 155 93 153.500 86.500 152.500 80.500 153 75z','M158.500 77C161.500 88 163 100 162.500 109'],
+    ['tri','M167.500 80C170.500 84 173.500 93 175 103 174.500 109 172 113 168.500 114 170 103 169.500 91 167.500 80z',''],
+    ['arm','M159 117C164 119.500 171 119.500 175.500 113 177.500 126 178.500 139 179 153H172C171 140 167 128 159 117zM158.500 121C164 130 168 141 169.500 153H162C161.500 141 160.500 131 158.500 121z','']],
+    mid:'M100 6V153'},
+  legF:{sil:'M99.400 0H142C147 12 151 25 152 39 153 59 149 79 143 97 141 105 141 110 142 116 146 128 145 142 141 153H112C108.500 142 107 130 109 118 110 110 109.500 104 107.500 97 103.500 79 100.500 59 100 38z',p:[
+    ['hip','M100.800 2H138C129 16 115.500 28 100.800 36.500z',''],
+    ['tfl','M141.500 4C146.500 14 149.500 25 150.500 36 146 29 141.500 20 139 9z',''],
+    ['add','M101.800 39C109 35 116.500 30 123 24.500 114.500 42 108.500 60 106 80 103.500 67 102 53 101.800 39z','M104 44C110 39 115 35 119 31M104.500 56C108 50 112 43 115 38'],
+    ['sar','M127 21C131 17.500 134.500 14 137.500 9.500L137 14.500C126 34 115 60 111.500 92L107.500 88C109.500 63 116 40 127 21z',''],
+    ['quad','M137.500 18C143.500 34 143.500 58 135.500 83 132.500 90 128 90 126 85.500 120 65 123.500 40 137.500 18z','M136 26C130 44 128 65 130.500 85M138.500 32C137.500 50 135 68 132 84'],
+    ['quad','M141.500 22C149.500 37 151.500 59 147 79 145 88.500 142 95 138.500 97 135.500 95 135.500 90 137.500 84.500 144.500 63 146 42 141.500 22z','M145 35C148 52 146 73 140 92'],
+    ['quad','M120.500 52C119.500 66 122 78 126 88.500 127.500 95 125 101.500 119.500 102 113.500 101.500 110.500 95 111.500 87 112.500 75 115.500 63 120.500 52z','M118 63C116 75 117 88 121 98M115 74C113.500 83 114.500 92 117.500 99'],
+    ['knee','M129 93C134.500 93 137.500 98 137 104 136.500 109.500 133.500 113 129.500 113 125.500 113 122.500 109.500 122 104 121.500 98 124 93 129 93z',''],
+    ['shin','M133 116C139 120 141 132 138 146L136 153H127.500C128 140 129.500 127 133 116z','M134.500 122C136.500 132 135.500 143 132.500 152'],
+    ['calf','M112 117C107.500 128 108.500 141 113.500 153H120C117.500 141 116.500 129 118 118C116 116 114 116 112 117z',''],
+    ['calf','M140 117C144.500 127 144 142 140 153H138.500C142.500 141 142.500 128 140 117z',''],
+    ['bone','M121.500 117C120.500 129 121.500 142 124 153H125.500C126 140 127.500 127 130 116z','']]},
+  legB:{sil:'M99.400 0H143C149 9 153 20 152.500 33 152 55 148 76 142.500 95 142 103 143.500 110 144.500 118 145.500 131 142 143 137 153H114C109 143 106 131 107 118 108 110 109 103 108 95 103.500 77 100.500 57 100 38z',p:[
+    ['glute','M101.500 4C111 -1 124 0 134 5 145 11 151 21 149.500 32 146.500 41 135 45.500 122 45 110 44 102 38.500 101.500 30z','M104 34C117 31 135 21 146 14M107 39C121 37 138 29 149 22M104 26C115 23 128 14 137 7'],
+    ['ham','M124 48C130 48.500 136 47 141 44.500 145 58 141 78 134.500 97 131.500 99 129.500 97 129 93 125 77 123 61 124 48z','M131 50C134 64 133 81 131 95M137 50C139 63 137 77 133.500 91'],
+    ['ham','M104 43C110 46 115.500 47.500 121 48 120 62 122 78 125.500 93 123 98 117 101 112.500 97 107.500 81 104 62 104 43z','M110 49C110.500 65 113.500 82 118 96M116 50C115.500 65 118 80 122 93'],
+    ['vl','M145 43C149 38 151 35 151 35 150.500 56 146 77 140 95L137.500 96C143.500 77 147 60 145 43z',''],
+    ['calf','M126 104C119 98 111.500 102 109 111 107 124 110 137 116.500 145 122 147 125 143 125.500 137 126.500 126 126.500 115 126 104z','M114 107C112.500 119 115 132 120 143M120 105C119.500 118 121 131 123 141'],
+    ['calf','M128 104C134.500 98 141 102 143 111 145 122 142.500 133 137 141 132 144 128.500 140 128 134 127.500 124 127.500 114 128 104z','M138.500 107C140 117 138 129 133.500 139M133 105C134 117 133 128 131 137'],
+    ['tend','M119 148C123 149 127 147 130 143.500 132.500 144.500 134.500 144.500 136 144 135 147.500 134 150.500 132.500 153H120z','']]}
 };
-const BODY_BASE='<circle cx="60" cy="15" r="11"/><path d="M54.500 22h11v9h-11z"/><path d="M43 31.500C50 29.500 70 29.500 77 31.500 84 33.500 86 38 84 45 81 57 76 66 76 74c0 7 3 11 3 18H41c0-7 3-11 3-18 0-8-5-17-8-29-2-7 0-11.500 7-13.500z"/>'+
-  '<path d="M37 41L31.500 64 28 87M83 41L88.500 64 92 87" fill="none" stroke="var(--fig)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'+
-  '<path d="M41.500 88h37C80 104 78 120 75.500 130 77 142 76 152 73 164h-7.500C64.500 152 64.500 140 65 130L60 104 55 130C55.500 140 55.500 152 54.500 164H47C44 152 43 142 44.500 130 42 120 40 104 41.500 88z"/><path d="M50.500 165l-6 4M69.500 165l6 4" stroke="var(--fig)" stroke-width="7" stroke-linecap="round"/>';
+/* Vista y músculos trabajados (hot) o que ayudan (sec) para cada grupo */
+const BODY={
+  pecho:{v:'front',hot:['pec']},hombro:{v:'front',hot:['delt']},biceps:{v:'front',hot:['bic']},core:{v:'front',hot:['abs'],sec:['obl']},
+  espalda:{v:'back',hot:['lat'],sec:['trap','infra']},triceps:{v:'back',hot:['tri']},
+  pierna:{v:'legF',hot:['quad'],sec:['add']},femoral:{v:'legB',hot:['ham','glute']},gemelo:{v:'legB',hot:['calf']},
+  otro:{v:'front',hot:[]}
+};
 const BODY_CACHE={};
-function bodySVG(c,sq){   // sq = recorte cuadrado, para que se vea grande en el calendario
-  const b=BODY[c]||BODY.otro,k=c+(sq?1:'');
-  return BODY_CACHE[k]||(BODY_CACHE[k]='<svg class="fig" viewBox="'+(sq?'17 3 86 86':'0 0 120 92')+'" role="img" aria-label="'+esc(CATS[c]?CATS[c].label:'Cuerpo')+'"><g transform="'+b.z+'"><g fill="var(--fig)">'+BODY_BASE+'</g>'+
-    (b.back?'<path d="M60 34v44" stroke="var(--fig-far)" stroke-width="1.600" stroke-linecap="round"/>':'')+'<g fill="var(--mus)">'+b.s+'</g></g></svg>');
+function bodySVG(c,sq){   // sq = recorte más cuadrado y sin fibras, para que se lea bien en pequeño (calendario)
+  const k=c+(sq?1:'');if(BODY_CACHE[k])return BODY_CACHE[k];
+  const b=BODY[c]||BODY.otro,A=ANAT[b.v],leg=b.v[0]==='l';
+  const half='<path class="m-0" d="'+A.sil+'"/>'+A.p.map(([m,d,f])=>{const z=b.hot.includes(m)?'h':(b.sec||[]).includes(m)?'s':'b';
+    return '<path class="m-'+z+'" d="'+d+'"/>'+(f&&!sq?'<path class="f-'+z+'" d="'+f+'"/>':'');}).join('');
+  return BODY_CACHE[k]='<svg class="fig body" viewBox="'+(sq?(leg?'40 0 120 120':'24 0 152 152'):leg?'18 0 164 126':'0 0 200 153')+'" role="img" aria-label="'+esc(CATS[c]?CATS[c].label:'Cuerpo')+'">'+
+    '<g>'+half+'</g><g transform="matrix(-1 0 0 1 200 0)">'+half+'</g>'+(A.mid?'<path class="m-mid" d="'+A.mid+'"/>':'')+'</svg>';
 }
 Object.keys(BODY).forEach(c=>{if(c!=='otro')FIG['m:'+c]={n:CATS[c].label+' (dibujo del músculo)',mu:CATS[c].label,body:c};});
 /* ---------- Qué es y cómo se hace cada ejercicio (27/12/2026) ----------
@@ -2135,20 +2199,19 @@ function weekStripHTML(sel){
   const sim=lastByType(addDays(today,trained(today)?1:0));
   for(let d=trained(today)?addDays(today,1):today;d<=addDays(ws,6);d=addDays(d,1)){
     if(d!==today&&!isTrainDay(d))continue;
-    const t=planned(d)||pickNext(sim);
-    if(isTrainDay(d)){plan[d]=t;sim[t]=d;}
+    plan[d]=d===today?dayT(d):planned(d)||pickNext(sim);sim[plan[d]]=d;   // hoy sale siempre, esté o no marcado como día de entreno
   }
   let h='';
   for(let i=0;i<7;i++){
-    const d=addDays(ws,i),tr=isTrainDay(d),ok=trained(d),dn=parse(d).getDate(),t=ok?dayType(d):plan[d]||null;
+    const d=addDays(ws,i),tr=isTrainDay(d),ok=trained(d),dn=parse(d).getDate(),t=ok?dayType(d):plan[d]||null,show=!!t&&(ok||d>=today);
     let cls='wd',lab=DOW_L[i]+' '+dn;
     if(ok){cls+=' ok';lab+=': '+(t?tInfo(t).label:'entreno')+', hecho';}
-    else if(tr&&d>=today){cls+=' tr';lab+=': '+(t?typeName(t):'entreno');}
+    else if(show){cls+=' tr';lab+=': '+(d===today?'hoy toca ':'')+typeName(t);}
     else if(tr){cls+=' miss';lab+=': sin registrar';}
     if(d===today)cls+=' td';
     if(d===sel)cls+=' sel';
-    const inner='<b>'+DOW[i]+'</b><small>'+dn+'</small>'+(t&&(ok||tr)?'<span class="wf">'+typeFig(t,true)+(ok?'<i>'+ic('check')+'</i>':'')+'</span><em>'+tInfo(t).short+'</em>':ok?'<span class="wf">'+ic('check')+'</span>':'');
-    const st=t&&(ok||tr)?' style="--c:'+tInfo(t).c+'"':'';
+    const inner='<b>'+DOW[i]+'</b><small>'+dn+'</small>'+(show?'<span class="wf">'+typeFig(t,true)+(ok?'<i>'+ic('check')+'</i>':'')+'</span><em>'+tInfo(t).short+'</em>':ok?'<span class="wf">'+ic('check')+'</span>':'');
+    const st=show?' style="--c:'+tInfo(t).c+'"':'';
     h+=d>today?'<button type="button" class="'+cls+'"'+st+' data-act="wk-day" data-d="'+d+'" aria-pressed="'+tr+'" aria-label="'+esc(lab+'. Toca para '+(tr?'quitar':'marcar')+' el entreno')+'">'+inner+'</button>'
       :'<button type="button" class="'+cls+'"'+st+' data-act="wk-open" data-d="'+d+'"'+(d===sel?' aria-current="date"':'')+' aria-label="'+esc(lab+(d===sel?' (abierto)':'. Toca para verlo'))+'">'+inner+'</button>';
   }
@@ -2187,6 +2250,11 @@ function exRowHTML(o,c){
     '<button type="button" class="pi'+(ex&&ex.id===c.cur?' on':'')+(dn?' done':'')+'" data-act="open"'+ref+b+'><span class="mfig">'+figSVG(figFor(ex||o))+'</span><span class="pi-m"><span class="pi-n">'+esc(ex?ex.name:o.name)+'</span>'+(o.why?whyHTML(o):'')+'</span></button>'+
     '<button type="button" class="pi-ck" data-act="did"'+ref+b+' aria-pressed="'+dn+'" aria-label="'+(log?'Apuntado: ':dn?'Hecho: ':'Marcar como hecho, sin apuntar: ')+esc(o.name)+'">'+ic('check')+'</button></div>';
 }
+/* «Hoy toca ESPALDA», «Hoy has hecho PECHO», «El sábado hiciste PIERNA»… */
+function sesKicker(date,done){
+  const today=todayISO();
+  return date===today?(done?'Hoy has hecho':'Hoy toca'):'El '+DOW_L[dowOf(date)-1]+(date>today?' toca':trained(date)?' hiciste':' tocaba');
+}
 function renderDayCard(){
   const box=$('planBox'),date=$('date').value,t=dayT(date),D=DAYS[t],cur=$('exSel').value,m=MOVES[D.f];
   homeForm();homeSS();   // saca los formularios de la tarjeta antes de redibujarla (si no, se perdería lo que estás escribiendo)
@@ -2197,8 +2265,9 @@ function renderDayCard(){
   const sg=suggestions(t,date),shown=new Set([bo.name.toLowerCase()].concat(sg.comp.map(o=>o.name.toLowerCase()),...sg.pairs.map(p=>p.map(o=>o.name.toLowerCase()))));
   const bdone=!!be&&(c.E.some(e=>e.exId===be.id)||c.did.includes(be.id)),w0=bkOf(date).includes(0);
   let h='<div class="card plan">'+viewingHTML(date)+weekStripHTML(date)+
-    '<div class="ses-h" style="--c:'+tInfo(t).c+'"><div class="ses-m"><div class="plan-t">'+typeName(t)+'</div><button type="button" class="ses-sw" data-act="ses-swap" aria-expanded="'+SWAP+'">'+ic('swap')+'Cambiar de sesión</button></div><span class="ses-f">'+typeFig(t)+'</span></div>'+
-    (SWAP?'<div class="ses-o">'+TYPE_ORDER.map(k=>'<button type="button" data-act="ses-pick" data-t="'+k+'" aria-pressed="'+(k===t)+'" style="--c:'+TYPES[k].c+'">'+typeFig(k)+TYPES[k].label+'</button>').join('')+'</div>':'')+
+    '<div class="ses-h" style="--c:'+tInfo(t).c+'"><div class="ses-m"><div class="ses-k">'+sesKicker(date,bdone)+'</div><div class="plan-t">'+typeName(t)+'</div><button type="button" class="ses-sw" data-act="ses-swap" aria-expanded="'+SWAP+'">'+ic('swap')+'Cambiar de sesión</button></div><span class="ses-f">'+typeFig(t)+'</span></div>'+
+    (SWAP?'<div class="ses-o">'+TYPE_ORDER.map(k=>'<button type="button" data-act="ses-pick" data-t="'+k+'" aria-pressed="'+(k===t)+'" style="--c:'+TYPES[k].c+'">'+typeFig(k)+TYPES[k].label+'</button>').join('')+'</div>':'')+'</div>'+
+    '<h2 class="phs-h" data-ic="1">'+ic('barbell')+'Fases del entrenamiento</h2><div class="phs">'+
     '<div class="pb pb0 k-cal'+(w0?' ok':'')+'">'+head('heart','Calentamiento','<button type="button" class="pi-ck" data-act="warm" aria-pressed="'+w0+'" aria-label="Marcar el calentamiento como hecho">'+ic('check')+'</button>')+'</div>'+
     '<div class="pb k-fue'+(bdone?' ok':'')+'">'+head('barbell','Básico de fuerza','<button type="button" class="sg-b" data-act="plan-alt" data-key="'+D.f+'" aria-label="Cambiar '+esc(bo.name)+' por otro básico">'+ic('swap')+'Cambiar</button>')+exRowHTML(bo,c)+'</div>'+
     '<div class="pb sg k-com">'+head('bulb','Complementario',more('c'))+sg.comp.map(o=>exRowHTML(o,c)).join('')+'</div>'+
@@ -2401,7 +2470,7 @@ function closeAlt(){$('altSheet').hidden=true;document.body.style.overflow='';}
 let editingId=null;
 function renderLog(){
   const date=$('date').value;
-  $('headTitle').textContent=date===todayISO()?'Hoy':'Registrar';
+  $('headTitle').textContent=cap(DOW_L[dowOf(date)-1]);   // el día de la semana: «Hoy» ya lo dice la pestaña
   renderExSelect();renderDayCard();renderLast();renderDay();placeForm();
 }
 function renderExSelect(){
