@@ -722,6 +722,36 @@ details.inf[open]>summary::after{content:"▴"}
 .wd.td .wf{opacity:1}
 .x-add{background:var(--surface)}
 header h1{font-size:clamp(20px,6vw,25px);white-space:nowrap}
+/* «Otra» y «Cambiar» en complementario y superserie (29/12/2026) */
+.sg-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sg-2 .sg-b{justify-content:center;min-height:42px;font-size:14px}
+.sl-w{margin-top:12px}.sl-w .seg{margin-top:6px}
+.sl-w .seg button{padding:6px;line-height:1.2}
+/* Barra + discos = peso total (29/12/2026) */
+.bar-r{display:flex;align-items:flex-end;gap:7px;margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--panel)}
+.bar-r label{flex:0 0 60px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.bar-r label+span+label{flex-basis:74px}
+.bar-r input[type=text],.bar-in input[type=text]{padding:9px 4px;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface)}
+.bar-r label input[type=text]{display:block;margin-top:4px}
+.bar-r>span,.bar-r>b{line-height:44px;white-space:nowrap}
+.bar-r>span{font-weight:800;font-size:14px;color:var(--muted)}
+.bar-r>b{flex:1;text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
+.bar-q{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--sel);font-size:14px;font-weight:700}
+.bar-q .btn,.bar-n .btn{flex:0 0 auto}
+.bar-q .btn{margin-top:8px;width:100%}
+.bar-n{margin:0 0 12px}
+.bar-h{display:flex;align-items:center;gap:10px;font-weight:800}
+.bar-h .mfig{flex:0 0 52px;width:52px}
+.bar-h small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.dup-g .seg{margin-top:8px}
+.bar-in{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.bar-in input[type=text]{width:64px;flex:0 0 auto}
+.bar-in b{color:var(--text);font-size:16px;margin-left:auto;font-variant-numeric:tabular-nums}
+.bar-l{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.bar-l button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+.bar-l button span:last-child{margin-left:auto;font-weight:700}
+.bar-l button[aria-pressed="false"]{opacity:.6;border-style:dashed}
+.bar-l .ic{width:16px;height:16px;color:var(--good)}.bar-l button[aria-pressed="false"] .ic{visibility:hidden}
 .m-0{fill:var(--m0)}.m-b{fill:url(#mB)}.m-h{fill:url(#mH)}.m-s{fill:url(#mS)}
 .f-h,.f-s,.f-b{fill:none;stroke-width:1.1;stroke-linecap:round;stroke:var(--mf);opacity:.5}.f-b{stroke:var(--mfb);opacity:.55}
 .m-mid{fill:none;stroke:var(--m0);stroke-width:1.6}
@@ -753,7 +783,8 @@ header h1{font-size:clamp(20px,6vw,25px);white-space:nowrap}
     <div id="prefRow"></div>
     <div class="last empty" id="last">Elige un ejercicio para ver tu último registro.</div>
 
-    <div class="sets-head"><span style="text-align:center">#</span><span data-ic="weight">Peso (kg)</span><span data-ic="reps">Reps</span><span></span></div>
+    <div id="barBox"></div>
+    <div class="sets-head"><span style="text-align:center">#</span><span id="kgLbl" data-ic="weight">Peso (kg)</span><span data-ic="reps">Reps</span><span></span></div>
     <div id="sets"></div>
     <button class="btn" style="width:100%;margin-top:10px" id="addSet" data-ic="plus">Añadir serie</button>
     <div class="live" id="live" aria-live="polite"></div>
@@ -919,6 +950,13 @@ header h1{font-size:clamp(20px,6vw,25px);white-space:nowrap}
   </div>
 </div>
 
+<div class="modal" id="barSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="barTitle">
+    <div class="sheet-h"><b id="barTitle">Pasar a peso total</b><button type="button" class="icon-btn" data-act="bar-close" aria-label="Cerrar">✕</button></div>
+    <div class="sheet-b" id="barBody"></div>
+  </div>
+</div>
+
 <div class="modal" id="addSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
     <div class="sheet-h"><b id="addTitle">Añadir ejercicio</b><button type="button" class="icon-btn" data-act="add-close" aria-label="Cerrar">✕</button></div>
@@ -943,6 +981,7 @@ header h1{font-size:clamp(20px,6vw,25px);white-space:nowrap}
 const KEY='progreso_v1';                 // misma clave que la versión anterior: tus datos se conservan
 const BACKUP_KEY='progreso_v1_antes_v2'; // copia intacta de los datos previos a la actualización
 const $=id=>document.getElementById(id);
+const BAR_MAX=60;   // kg: ninguna barra pesa más
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 
 /* ---------- Tipos de sesión y categorías ---------- */
@@ -1521,6 +1560,8 @@ function migrate(d){
     if(e.unit==='s')ex.unit='s';
     if(typeof e.fig==='string'&&/^[a-z]{2,20}$/.test(e.fig))ex.fig=e.fig;
     if(['bas','comp','ais'].includes(e.ecn))ex.ecn=e.ecn;   // clase ECN elegida al crearlo (opcional, 20/11/2026)
+    if(typeof e.bar==='number'&&e.bar>=0&&e.bar<=BAR_MAX)ex.bar=e.bar;   // kg de la última barra: sus pesos están en total (opcional, 29/12/2026)
+    if(e.tot)ex.tot=1;   // sus sesiones antiguas ya se pasaron de «por lado» a total (opcional, 29/12/2026)
     out.exercises.push(ex);
   });
   d.entries.forEach(e=>{
@@ -1565,10 +1606,18 @@ function migrate(d){
   {
     const p=d.plan&&typeof d.plan==='object'?d.plan:{},o=out.plan,seenD=new Set();
     if(isISO(p.start))o.start=p.start;
-    if(p.v3)o.v3=1;if(p.v4)o.v4=1;
+    if(p.v3)o.v3=1;if(p.v4)o.v4=1;if(p.kg)o.kg=1;   // kg: ya se eligió qué ejercicios pasar a peso total
     /* «ses» = sesión que tocaba o elegiste antes de empezar; «pref» = me gusta (1) / no me gusta (-1), por nombre de ejercicio (27/12/2026) */
     if(p.ses&&typeof p.ses==='object')Object.keys(p.ses).forEach(k=>{if(isISO(k)&&TYPES[p.ses[k]])(o.ses=o.ses||{})[k]=p.ses[k];});
     if(p.pref&&typeof p.pref==='object')Object.keys(p.pref).forEach(k=>{if(k&&k.length<=80&&(p.pref[k]===1||p.pref[k]===-1))(o.pref=o.pref||{})[k]=p.pref[k];});
+    /* «alt» = complementario y superserie de cada día (opcional, 29/12/2026): c y s = lo que elegiste con «Cambiar»; oc y os = veces que pulsaste «Otra» */
+    if(p.alt&&typeof p.alt==='object')Object.keys(p.alt).forEach(k=>{
+      const a=p.alt[k],x={},id=v=>(v!=null&&remap[String(v)])||null;if(!isISO(k)||!a||typeof a!=='object')return;
+      if(id(a.c))x.c=id(a.c);
+      if(Array.isArray(a.s)){const l=a.s.slice(0,3).map(id);if(l.some(Boolean))x.s=l;}
+      ['oc','os'].forEach(n=>{const v=Math.round(num(a[n]));if(v>0)x[n]=v;});
+      if(Object.keys(x).length)(o.alt=o.alt||{})[k]=x;
+    });
     if(Array.isArray(p.done))p.done.forEach(x=>{
       if(!x||!isISO(x.d)||seenD.has(x.d)||!/^(reac|ondas|hib|hip)$/.test(x.ph)||!/^[ABCDU]$/.test(x.s))return;
       let f=[1,2,3,4].includes(+x.f)?+x.f:(x.s==='U'?1:3);
@@ -1634,7 +1683,7 @@ function tune(){
 }
 /* Ejercicios sugeridos que has abierto pero no has usado: no se guardan, para que tu lista no se llene sola */
 const TMP=new Set();
-const exUsed=id=>S.entries.some(e=>e.exId===id)||Object.keys(S.plan.pick).some(k=>S.plan.pick[k]===id)||Object.keys(S.plan.did||{}).some(k=>S.plan.did[k].includes(id));
+const exUsed=id=>S.entries.some(e=>e.exId===id)||Object.keys(S.plan.alt||{}).some(k=>{const a=S.plan.alt[k];return a.c===id||(a.s||[]).includes(id);})||Object.keys(S.plan.pick).some(k=>S.plan.pick[k]===id)||Object.keys(S.plan.did||{}).some(k=>S.plan.did[k].includes(id));
 const dump=sp=>JSON.stringify(TMP.size?Object.assign({},S,{exercises:S.exercises.filter(e=>!TMP.has(e.id)||exUsed(e.id))}):S,null,sp);
 const realEx=()=>TMP.size?S.exercises.filter(e=>!TMP.has(e.id)||exUsed(e.id)):S.exercises;
 function pruneTmp(){
@@ -1710,7 +1759,7 @@ const oldRec=date=>S.plan.done.find(x=>x.d===date);
 const oldT=x=>x.s==='U'?'inf':(x.ph==='reac'?{A:'inf',B:'espalda',C:'pecho'}:{A:'inf',B:'pecho',C:'espalda',D:'hombro'})[x.s]||null;
 /* Sesiones de los básicos hechos ese día, en el orden en que los apuntaste */
 function basicsOn(date){
-  const out=[],add=(ex,ss)=>{if(!ex)return;const k=BASICS.find(k=>MOVES[k].rx.test(canon(ex.name))||(!ss&&picked(ex,k)));if(k&&!out.includes(KEY_T[k]))out.push(KEY_T[k]);};
+  const A=altOf(date),out=[],add=(ex,ss)=>{if(!ex||ex.id===A.c||(A.s||[]).includes(ex.id))return;const k=BASICS.find(k=>MOVES[k].rx.test(canon(ex.name))||(!ss&&picked(ex,k)));if(k&&!out.includes(KEY_T[k]))out.push(KEY_T[k]);};
   (derive().byDate[date]||[]).forEach(e=>add(exById(e.exId),e.ss));didOf(date).forEach(id=>add(exById(id)));
   return out;
 }
@@ -1980,7 +2029,7 @@ function catOptionsHTML(){
 /* ---------- SESIONES: pierna, pecho y espalda (27/12/2026) ----------
    Sin fases: Elías entrena siempre igual y busca levantar cada vez más peso (doble progresión en cada ejercicio).
    · La sesión se llama como el músculo de su básico de fuerza. Toca la que lleva más tiempo sin hacerse; se cambia con «Cambiar de sesión».
-   · Lo único fijo es el básico. Complementario y superserie son sugerencias (favoritos y los que hace tiempo que no haces): elige él, y no hace falta apuntarlos.
+   · Lo único fijo es el básico. Hay una sugerencia de complementario y una de superserie (favoritos y los que hace tiempo que no haces): él las cambia si quiere, y no hace falta apuntarlas.
    · La estructura sigue la plantilla de la ECN: básico primero y fresco, complementario de la otra mitad del cuerpo y una superserie de músculos que no compiten. */
 const BW_RX=/^(?!.*asistid).*(dominad|fondos|crunch|plancha|elevaci[oó]n(es)? de piernas|rueda abdominal|dragon|flexiones)/;
 
@@ -2138,8 +2187,16 @@ function toggleWarm(date){
 
 /* ---------- Sugerencias ----------
    Salen de lo que has hecho hasta el día anterior (así no se mueven mientras entrenas): se alternan tus favoritos (los que más haces)
-   y los que hace tiempo que no haces (2 semanas o más); si faltan, se completa con el catálogo. «Otras» pasa a las siguientes. */
-let SGO={},SWAP=false;
+   y los que hace tiempo que no haces (2 semanas o más); si faltan, se completa con el catálogo.
+   29/12/2026: solo un complementario y una superserie. «Otra» pasa a la siguiente sugerencia y «Cambiar» deja elegir a mano. */
+let SWAP=false;
+/* Lo elegido para un día concreto (S.plan.alt) */
+const altOf=date=>(S.plan.alt&&S.plan.alt[date])||{};
+function setAlt(date,o){
+  const P=S.plan,a=Object.assign({},altOf(date),o);Object.keys(a).forEach(k=>{if(!a[k])delete a[k];});
+  P.alt=P.alt||{};if(Object.keys(a).length)P.alt[date]=a;else delete P.alt[date];
+  if(!Object.keys(P.alt).length)delete P.alt;
+}
 /* Tus gustos, por nombre (así valen también para los del catálogo que aún no has usado): 1 = me gusta, -1 = no me gusta */
 const prefOf=n=>(S.plan.pref||{})[String(n).toLowerCase()]||0;
 function setPref(n,v){
@@ -2178,12 +2235,30 @@ function rankEx(cats,ok,date,st){
   own.forEach(e=>put(e,null));
   return out;   // los que no te gustan no salen nunca
 }
-const pageOf=(L,off,n)=>L.length<=n?L:Array.from({length:n},(_,i)=>L[(off*n+i)%L.length]);
-function suggestions(t,date){
-  const D=DAYS[t],st=exStats(date),multi=(n,c)=>ecnOf(n,c)!=='ais',iso=(n,c)=>['espalda','biceps','triceps','gemelo'].includes(c)||ecnOf(n,c)==='ais';
-  const comp=pageOf(rankEx(D.c,multi,date,st),SGO[t+'c']||0,3);
-  const pairs=D.p.map(([a,b])=>[pageOf(rankEx(a,iso,date,st),SGO[t+'s']||0,1)[0],pageOf(rankEx(b,iso,date,st),SGO[t+'s']||0,1)[0]].filter(Boolean)).filter(p=>p.length);
-  return {comp,pairs};
+const multiEx=(n,c)=>ecnOf(n,c)!=='ais',isoEx=(n,c)=>['espalda','biceps','triceps','gemelo'].includes(c)||ecnOf(n,c)==='ais';
+/* El complementario y la superserie de un día. Por orden: 1) lo que elegiste con «Cambiar»; 2) lo que hiciste; 3) la sugerencia */
+function slots(t,date,bo){
+  const D=DAYS[t],A=altOf(date),st=exStats(date),old=date<todayISO(),used=new Set([bo.name.toLowerCase()]);
+  const ref=e=>({id:e.id,name:e.name,cat:e.cat}),free=o=>!!o&&!used.has(o.name.toLowerCase()),take=o=>{used.add(o.name.toLowerCase());return o;};
+  const E=(derive().byDate[date]||[]).filter(e=>exById(e.exId)),sug=(cats,ok,n)=>{const L=rankEx(cats,ok,date,st).filter(free);return L.length?take(L[n%L.length]):null;};
+  const mine=(A.s||[]).map(id=>{const e=exById(id);return free(e)?take(ref(e)):null;});
+  /* Complementario */
+  let comp=exById(A.c);comp=free(comp)?take(ref(comp)):null;
+  if(!comp&&(old||!A.oc)){
+    const e=E.filter(x=>!x.ss).map(x=>exById(x.exId)).concat(didOf(date).map(exById)).find(x=>free(x)&&D.c.includes(x.cat)&&multiEx(x.name,x.cat));
+    if(e)comp=take(ref(e));
+  }
+  if(!comp)comp=sug(D.c,multiEx,A.oc||0);
+  /* Superserie: de las dos parejas posibles sale primero la que llevas más tiempo sin hacer; «Otra» las va alternando */
+  const last=p=>Object.keys(st).reduce((m,id)=>{const e=exById(id);return e&&p.some(c=>c.includes(e.cat))&&isoEx(e.name,e.cat)&&st[id].last>m?st[id].last:m;},'');
+  const O=D.p.slice().sort((a,b)=>last(a).localeCompare(last(b))),n=A.os||0,cats=O[n%O.length],k=Math.floor(n/O.length);
+  let pair=null;
+  if(!mine.some(Boolean)&&(old||!A.os)){
+    const g=[...new Set(E.filter(e=>e.ss).map(e=>e.ss))].map(x=>[...new Set(E.filter(e=>e.ss===x).map(e=>e.exId))].map(exById).filter(free)).find(l=>l.length>1);
+    if(g)pair=g.map(e=>take(ref(e)));
+  }
+  if(!pair)pair=[0,1].concat(mine.length>2?[2]:[]).map(i=>mine[i]||(cats[i]?sug(cats[i],isoEx,k):null)).filter(Boolean);
+  return {comp,pair,cats};
 }
 const agoTxt=g=>g<60?'Hace '+plural(Math.round(g/7),'semana'):'Hace '+plural(Math.round(g/30),'mes','meses');
 const whyHTML=o=>o.why==='like'?'<span class="why fav">'+ic('like')+'Te gusta</span>':o.why==='fav'?'<span class="why fav">'+ic('star')+'Favorito</span>':o.why==='old'?'<span class="why">'+ic('clock')+agoTxt(o.gap)+'</span>':'';
@@ -2255,23 +2330,31 @@ function sesKicker(date,done){
   const today=todayISO();
   return date===today?(done?'Hoy has hecho':'Hoy toca'):'El '+DOW_L[dowOf(date)-1]+(date>today?' toca':trained(date)?' hiciste':' tocaba');
 }
+/* Qué sale en cada bloque de un día: el básico (el que hiciste o el tuyo de siempre), un complementario y una superserie */
+function dayPlan(date){
+  const t=dayT(date),D=DAYS[t],m=MOVES[D.f],did=didOf(date),E=(derive().byDate[date]||[]).filter(e=>exById(e.exId));
+  const be=E.map(e=>exById(e.exId)).find(e=>isBasic(e,D.f))||did.map(exById).find(e=>e&&isBasic(e,D.f))||(date<todayISO()&&mainOn(date)&&sesOf(mainOn(date))===t?mainOn(date):null)||moveEx(D.f);
+  const bo=Object.assign(be?{id:be.id,name:be.name,cat:be.cat}:{id:null,name:m.def,cat:m.cats[0]},{basic:D.f});
+  return Object.assign({t,D,did,E,be,bo},slots(t,date,bo));
+}
 function renderDayCard(){
-  const box=$('planBox'),date=$('date').value,t=dayT(date),D=DAYS[t],cur=$('exSel').value,m=MOVES[D.f];
+  const box=$('planBox'),date=$('date').value,cur=$('exSel').value,pl=dayPlan(date),{t,D,be,bo}=pl;
   homeForm();homeSS();   // saca los formularios de la tarjeta antes de redibujarla (si no, se perdería lo que estás escribiendo)
-  const c={cur,did:didOf(date),E:(derive().byDate[date]||[]).filter(e=>exById(e.exId))},ref=e=>({id:e.id,name:e.name,cat:e.cat});
-  const head=(k,tx,x)=>'<div class="pb-h"><span class="pb-n">'+ic(k)+'</span><span class="pb-t">'+tx+'</span>'+(x||'')+'</div>',more=k=>'<button type="button" class="sg-b" data-act="sg-more" data-b="'+t+k+'">'+ic('refresh')+'Otras</button>';
-  /* Básico: el que hiciste ese día o el tuyo de siempre */
-  const be=c.E.map(e=>exById(e.exId)).find(e=>isBasic(e,D.f))||c.did.map(exById).find(e=>e&&isBasic(e,D.f))||(date<todayISO()&&mainOn(date)&&sesOf(mainOn(date))===t?mainOn(date):null)||moveEx(D.f),bo=Object.assign(be?ref(be):{id:null,name:m.def,cat:m.cats[0]},{basic:D.f});
-  const sg=suggestions(t,date),shown=new Set([bo.name.toLowerCase()].concat(sg.comp.map(o=>o.name.toLowerCase()),...sg.pairs.map(p=>p.map(o=>o.name.toLowerCase()))));
+  /* Si la pareja que estabas apuntando ya no es la de la tarjeta, sigue abierta en «También hoy» */
+  if(SS&&SS.pair!=null&&SS.ids.join()!==pl.pair.map(o=>o.id).join()){SS.pair=null;if(!$('ssForm').querySelector('.ss-hd'))$('ssForm').insertAdjacentHTML('afterbegin',SS_HD);}
+  const c={cur,did:pl.did,E:pl.E},ref=e=>({id:e.id,name:e.name,cat:e.cat});
+  const head=(k,tx,x)=>'<div class="pb-h"><span class="pb-n">'+ic(k)+'</span><span class="pb-t">'+tx+'</span>'+(x||'')+'</div>';
+  const two=k=>'<div class="sg-2"><button type="button" class="sg-b" data-act="sg-more" data-b="'+k+'" aria-label="Otra sugerencia">'+ic('refresh')+'Otra</button><button type="button" class="sg-b" data-act="slot-open" data-b="'+k+'" aria-label="Elegir a mano">'+ic('swap')+'Cambiar</button></div>';
+  const shown=new Set([bo].concat(pl.comp||[],pl.pair).map(o=>o.name.toLowerCase()));
   const bdone=!!be&&(c.E.some(e=>e.exId===be.id)||c.did.includes(be.id)),w0=bkOf(date).includes(0);
-  let h='<div class="card plan">'+viewingHTML(date)+weekStripHTML(date)+
+  let h=(!S.plan.kg&&S.exercises.some(barTBD)?'<div class="viewing bar-n"><span>Pasa a peso total lo que apuntabas por lado</span><button type="button" class="btn small" data-act="bar-open">Empezar</button></div>':'')+'<div class="card plan">'+viewingHTML(date)+weekStripHTML(date)+
     '<div class="ses-h" style="--c:'+tInfo(t).c+'"><div class="ses-m"><div class="ses-k">'+sesKicker(date,bdone)+'</div><div class="plan-t">'+typeName(t)+'</div><button type="button" class="ses-sw" data-act="ses-swap" aria-expanded="'+SWAP+'">'+ic('swap')+'Cambiar de sesión</button></div><span class="ses-f">'+typeFig(t)+'</span></div>'+
     (SWAP?'<div class="ses-o">'+TYPE_ORDER.map(k=>'<button type="button" data-act="ses-pick" data-t="'+k+'" aria-pressed="'+(k===t)+'" style="--c:'+TYPES[k].c+'">'+typeFig(k)+TYPES[k].label+'</button>').join('')+'</div>':'')+'</div>'+
     '<h2 class="phs-h" data-ic="1">'+ic('barbell')+'Fases del entrenamiento</h2><div class="phs">'+
     '<div class="pb pb0 k-cal'+(w0?' ok':'')+'">'+head('heart','Calentamiento','<button type="button" class="pi-ck" data-act="warm" aria-pressed="'+w0+'" aria-label="Marcar el calentamiento como hecho">'+ic('check')+'</button>')+'</div>'+
     '<div class="pb k-fue'+(bdone?' ok':'')+'">'+head('barbell','Básico de fuerza','<button type="button" class="sg-b" data-act="plan-alt" data-key="'+D.f+'" aria-label="Cambiar '+esc(bo.name)+' por otro básico">'+ic('swap')+'Cambiar</button>')+exRowHTML(bo,c)+'</div>'+
-    '<div class="pb sg k-com">'+head('bulb','Complementario',more('c'))+sg.comp.map(o=>exRowHTML(o,c)).join('')+'</div>'+
-    '<div class="pb sg k-sup">'+head('link','Superserie',more('s'))+sg.pairs.map((p,i)=>'<div class="ss-pack" data-pair="'+i+'">'+p.map(o=>exRowHTML(o,c)).join('<span class="ss-l">'+ic('link')+'</span>')+'</div>').join('')+'</div>';
+    '<div class="pb sg k-com">'+head('bulb','Complementario')+two('c')+(pl.comp?exRowHTML(pl.comp,c):'')+'</div>'+
+    '<div class="pb sg k-sup">'+head('link','Superserie')+two('s')+(pl.pair.length?'<div class="ss-pack" data-pair="0">'+pl.pair.map(o=>exRowHTML(o,c)).join('<span class="ss-l">'+ic('link')+'</span>')+'</div>':'')+'</div>';
   /* Lo demás que has hecho ese día (las superseries, juntas), lo que estás apuntando ahora y el botón para añadir otro */
   let xh='';const seen=new Set(),out=id=>{const e=exById(id);return !!e&&!shown.has(e.name.toLowerCase())&&!seen.has(id);};
   c.E.forEach(e=>{
@@ -2316,7 +2399,8 @@ function openEx(ex){
 /* ---------- Superseries: se apuntan juntas, serie a serie (20/11/2026) ----------
    Cada serie lleva el peso y las repeticiones de cada ejercicio (2 o 3). En los datos, cada ejercicio guarda su registro
    como siempre (gráficas y récords no cambian) y los de una misma superserie comparten «ss». */
-let SS=null;   // {ids:[exId…], pair: nº de la pareja sugerida, o null si es una superserie tuya}
+let SS=null;   // {ids:[exId…], pair: 0 si es la pareja de la tarjeta, o null si es una superserie tuya}
+const SS_HD='<div class="ss-hd"><span>Superserie</span><button type="button" class="icon-btn" data-act="ss-cancel" aria-label="Cancelar la superserie">✕</button></div>';
 function ssItems(){
   return SS.ids.map(id=>{
     const ex=exById(id);if(!ex)return null;
@@ -2336,8 +2420,8 @@ function ssRowHTML(i,L){
 function ssBuild(){
   const L=ssItems();if(L.length<2){SS=null;return;}
   const n=Math.min(MAX_SETS,Math.max(...L.map(o=>o.R.length||3)));
-  $('ssForm').innerHTML=(SS.pair==null?'<div class="ss-hd"><span>Superserie</span><button type="button" class="icon-btn" data-act="ss-cancel" aria-label="Cancelar la superserie">✕</button></div>':'')+
-    '<div class="ss-p">'+L.map(o=>'<div><span>'+esc(o.ex.name)+'</span>'+prefHTML(o.ex.name)+'</div>').join('')+'</div>'+
+  $('ssForm').innerHTML=(SS.pair==null?SS_HD:'')+
+    '<div class="ss-p">'+L.map(o=>'<div><span>'+esc(o.ex.name)+(barOn(o.ex)?'<small class="hint" style="display:block;margin:0;font-weight:500">Peso total: discos + barra</small>':'')+'</span>'+prefHTML(o.ex.name)+'</div>').join('')+'</div>'+
     '<div class="ss-x ss-cols" aria-hidden="true"><span></span><span>'+ic('weight')+'kg</span><span>'+ic('reps')+'reps</span></div>'+
     '<div id="ssRows">'+Array.from({length:n},(_,i)=>ssRowHTML(i,L)).join('')+'</div>'+
     '<div class="ss-acts"><button type="button" class="btn small" data-act="ss-add" id="ssAdd">+ Serie</button><button type="button" class="btn small" data-act="ss-del" id="ssDel">− Serie</button></div>'+
@@ -2353,6 +2437,21 @@ function openPair(i,L){
   stopEdit();renderExSelect();$('exSel').value='';SS={ids:L.map(e=>e.id),pair:i};formOpen=true;pruneTmp();
   ssBuild();renderLog();placeForm(true);
 }
+/* Lo escrito en el formulario de la superserie, por ejercicio, para no perderlo al cambiar solo uno de los dos */
+function ssTyped(){
+  if(!SS||!$('ssRows'))return null;
+  const m={note:$('ssNote').value};SS.ids.forEach((id,k)=>{m[id]=ssPairs(k).map(([w,r])=>[w.value,r.value,w.dataset.man]);});
+  return m;
+}
+function ssRestore(m){
+  if(!m||!SS||!$('ssRows'))return;
+  const n=Math.max(0,...SS.ids.map(id=>(m[id]||[]).length)),L=ssItems(),R=$('ssRows');
+  while(R.children.length<n)R.insertAdjacentHTML('beforeend',ssRowHTML(R.children.length,L));
+  SS.ids.forEach((id,k)=>{if(m[id])ssPairs(k).forEach(([w,r],i)=>{const v=m[id][i];if(!v)return;w.value=v[0];r.value=v[1];if(v[2]!=null)w.dataset.man=v[2];});});
+  $('ssNote').value=m.note;ssCount();
+}
+/* ¿Hay repeticiones escritas y sin guardar? */
+const typedNow=()=>[...document.querySelectorAll('#sets input[inputmode="numeric"],#ssForm:not([hidden]) input[inputmode="numeric"]')].some(i=>i.value.trim()!=='');
 /* Guarda un registro por ejercicio (solo las series con repeticiones), todos con el mismo «ss» */
 function ssSave(){
   const date=$('date').value||todayISO(),L=ssItems(),gid=uid(),note=$('ssNote').value.trim(),rows=[...$('ssRows').children],now=Date.now(),add=[];
@@ -2362,6 +2461,7 @@ function ssSave(){
   });
   if(!add.length){toast('Apunta las repeticiones de al menos una serie');return;}
   if(add.length===1)delete add[0].ss;
+  L.forEach(o=>{if(barOn(o.ex)&&o.ex.bar==null&&add.some(e=>e.exId===o.ex.id))o.ex.bar=defBar();});
   fixDay(date);
   add.forEach(e=>S.entries.push(e));
   if(!save())return;
@@ -2439,12 +2539,17 @@ function openAlt(key){
   $('altBody').innerHTML=h;$('altSheet').hidden=false;document.body.style.overflow='hidden';
   ALTN={key,cat:null,ecn:null,slotT,slotLab:ECN[slotT].t.toLowerCase()+' de '+cats.map(mlabel).join(' / ')};
   $('altCat').value=cats[0];
+  altWire(seen);
+}
+/* Buscador y «crear uno nuevo» de la hoja «Cambiar» (sirve para el básico, el complementario y la superserie) */
+function altWire(seen){
   $('altQ').addEventListener('input',()=>{
     const raw=$('altQ').value.trim(),q=raw.toLowerCase();let n=0;
     $('altBody').querySelectorAll('.alt-o').forEach(o=>{const ok=!q||o.dataset.q.includes(q);o.hidden=!ok;if(ok)n++;});
     $('altBody').querySelectorAll('.alt-list').forEach(l=>{const any=[...l.children].some(c=>!c.hidden);l.hidden=!any;const p=l.previousElementSibling;if(p&&p.classList.contains('alt-sub'))p.hidden=!any;});
     $('altBody').querySelectorAll('.alt-sec').forEach(sec=>{const any=[...sec.querySelectorAll('.alt-o')].some(c=>!c.hidden);sec.hidden=!any;if(sec.tagName==='DETAILS')sec.open=!!q&&any;});
     $('altNew').hidden=!raw||seen.has(q);
+    if($('altUsed'))$('altUsed').hidden=!ALTN.busy.has(q);
     if(!$('altNew').hidden)altNewSync();
   });
   $('altQ').addEventListener('keydown',e=>{
@@ -2459,12 +2564,171 @@ function openAlt(key){
 let ALTN=null;
 function altNewSync(){
   if(!ALTN)return;
-  const raw=$('altQ').value.trim(),cat=$('altCat').value,t=ALTN.ecn||ecnOf(raw,cat);
+  const raw=$('altQ').value.trim();
+  if(ALTN.slot&&!ALTN.cat){const c=inferCat(raw,'');$('altCat').value=c==='otro'?ALTN.def:c;}   // aquí vale cualquier músculo: se deduce del nombre
+  const cat=$('altCat').value,t=ALTN.ecn||ecnOf(raw,cat);
   $('altEcn').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===t)));
+  if(ALTN.slot){$('altCreate').textContent='Crear y usar hoy';$('altNewHint').textContent='Se guardará en tus ejercicios.';return;}
   $('altCreate').textContent='Crear y usar como básico';
   $('altNewHint').textContent=(t===ALTN.slotT?'':'Aquí va un '+ALTN.slotLab+'. ')+'Se guardará en tus ejercicios y será tu básico en esta sesión.';
 }
 function closeAlt(){$('altSheet').hidden=true;document.body.style.overflow='';}
+/* ---------- «Cambiar» el complementario (k = 'c') o uno de los dos ejercicios de la superserie (k = 's', i = cuál) (29/12/2026) ----------
+   Arriba, los que mejor encajan en ese hueco; debajo, todos los demás por músculo. Vale solo para ese día: el siguiente vuelve a haber sugerencia. */
+function openSlot(k,i){
+  const date=$('date').value,pl=dayPlan(date),A=altOf(date),cur=k==='c'?pl.comp:pl.pair[i]||null,cats=k==='c'?pl.D.c:(pl.cats[i]&&(!cur||pl.cats[i].includes(cur.cat))?pl.cats[i]:cur?[cur.cat]:['espalda']);
+  /* Lo que ya está en la sesión de hoy (elegido por ti o hecho) no se repite */
+  const lk=o=>o.name.toLowerCase(),busy=new Set([lk(pl.bo)]);
+  [A.c].concat(A.s||[],pl.did,pl.E.map(e=>e.exId)).forEach(id=>{const e=exById(id);if(e)busy.add(lk(e));});
+  if(k==='s')pl.pair.forEach((o,j)=>{if(j!==i)busy.add(lk(o));});
+  if(cur)busy.delete(lk(cur));
+  const seen=new Set(),pool=[],add=o=>{const n=lk(o);if(seen.has(n))return;seen.add(n);if(!busy.has(n))pool.push(o);};
+  realEx().forEach(e=>add({name:e.name,id:e.id,cat:e.cat,mine:true,ex:e}));
+  CAT_ORDER.forEach(c=>(CATALOG[c]||[]).forEach(x=>add({name:x[0],cat:c})));
+  Object.keys(MOVES).forEach(m=>MOVES[m].alts.forEach(n=>add({name:n,cat:catOfName(n)||MOVES[m].cats[0]})));
+  const at=n=>pool.find(o=>lk(o)===n.toLowerCase()),top=rankEx(cats,k==='c'?multiEx:isoEx,date,exStats(date)).map(o=>at(o.name)).filter(Boolean);
+  const best=top.slice(0,8),ci=cur?at(cur.name):null;if(ci&&!best.includes(ci))best.unshift(ci);
+  const btn=o=>'<button type="button" class="alt-o" data-act="slot-pick" '+(o.mine?'data-id="'+esc(o.id)+'"':'data-name="'+esc(o.name)+'" data-cat="'+o.cat+'"')+' data-q="'+esc(lk(o))+'" aria-pressed="'+(o===ci)+'">'+
+    '<span class="mfig">'+figSVG(figFor(o.ex||o))+'</span><span>'+esc(o.name)+'<small>'+esc(CATS[o.cat].label)+' · '+(o.mine?'tuyo':'nuevo')+'</small></span></button>';
+  let h=k==='s'&&pl.pair.length>1?'<div class="sl-w"><span class="lbl">¿Cuál cambias?</span><div class="seg sm" role="group" aria-label="Ejercicio de la superserie que cambias">'+pl.pair.map((o,j)=>'<button type="button" data-act="slot-open" data-b="s" data-i="'+j+'" aria-pressed="'+(j===i)+'">'+esc(o.name)+'</button>').join('')+'</div></div>':'';
+  h+='<input type="text" id="altQ" placeholder="Busca o escribe uno nuevo" aria-label="Buscar o crear ejercicio" autocomplete="off" style="margin-top:12px">'+
+    '<p class="hint" id="altUsed" hidden>Ese ejercicio ya está en tu sesión de hoy.</p>'+
+    '<div class="alt-sec"><div class="cat-h">Encajan bien aquí</div><div class="alt-list">'+best.map(btn).join('')+'</div></div>';
+  CAT_ORDER.forEach(c=>{
+    const l=pool.filter(o=>o.cat===c&&!best.includes(o)).sort((a,b)=>(b.mine?1:0)-(a.mine?1:0)||a.name.localeCompare(b.name,'es'));
+    if(l.length)h+='<details class="alt-sec alt-grp"><summary>'+esc(CATS[c].label)+' <span>'+l.length+'</span></summary><div class="alt-list">'+l.map(btn).join('')+'</div></details>';
+  });
+  /* Crear uno nuevo, debajo de los resultados: así se ven antes los que ya existen */
+  h+='<div id="altNew" class="add-new" hidden><label class="lbl" for="altCat">¿No está? Créalo. Grupo muscular</label><select id="altCat">'+catOptionsHTML()+'</select>'+
+    '<span class="lbl" style="margin-top:12px">Tipo</span><div class="seg sm" id="altEcn" role="group" aria-label="Tipo de ejercicio">'+ECN_ORDER.map(t=>'<button type="button" data-act="alt-ecn" data-v="'+t+'" aria-pressed="false">'+ECN[t].t+'</button>').join('')+'</div>'+
+    '<p class="hint" id="altNewHint"></p><button type="button" class="btn primary" style="margin-top:10px" data-act="slot-create" id="altCreate">Crear</button></div>';
+  $('altTitle').textContent=k==='c'?'Cambiar el complementario':'Cambiar la superserie';
+  $('altBody').innerHTML=h;$('altSheet').hidden=false;document.body.style.overflow='hidden';$('altBody').scrollTop=0;
+  ALTN={slot:k,i,cat:null,ecn:null,def:cats[0],busy};
+  altWire(seen);
+}
+/* Pone el ejercicio elegido en su hueco. El complementario se abre para apuntarlo; en la superserie se conserva lo que ya hubieras escrito del otro */
+function useSlot(e){
+  const date=$('date').value,k=ALTN.slot,i=ALTN.i;
+  if(k==='c'){setAlt(date,{c:e.id});if(!save())return;closeAlt();openEx(e);toast('Complementario de hoy: '+e.name,true);return;}
+  const pl=dayPlan(date),ids=pl.pair.map(o=>o.id&&!TMP.has(o.id)?o.id:null),open=SS&&SS.pair!=null,m=open?ssTyped():null;
+  ids[i]=e.id;setAlt(date,{s:ids});
+  if(!save())return;
+  closeAlt();
+  if(open){openPair(0,dayPlan(date).pair.map(o=>o.id?exById(o.id):createEx(o.name,o.cat)));ssRestore(m);}else renderLog();
+  toast('En la superserie: '+e.name,true);
+}
+
+/* ---------- Barra y peso total (29/12/2026) ----------
+   El peso apuntado es siempre el total: los discos de los dos lados + la barra. Así, aunque cambies de gimnasio y de barra, los números se pueden comparar.
+   ex.bar = kg de la última barra que usaste en ese ejercicio; si lo tiene, sus pesos están en total. ex.tot = 1: sus sesiones antiguas ya se convirtieron.
+   Lo apuntado «por lado» se pasa a total en una hoja, ejercicio a ejercicio; nada se convierte sin que lo elijas. */
+const BAR_RX=/^(?!.*(mancuern|maquina|multipower|smith|guiada|polea|cable|hack|goblet|bulgara|split|sissy|kettlebell|pesa rusa|goma|banda|landmine|\bt\b|una pierna|pistol|barra fija|dominad|jalon|fondos)).*(barra|press (de )?banca|press militar|sentadilla|peso muerto|rumano|pendlay|hip ?thrust|buenos dias|good ?morning|press frances|dead curl|\bclean\b|cargada|arrancada|snatch)/;
+const isBar=ex=>ex.unit!=='s'&&BAR_RX.test(canon(ex.name));
+const wSes=ex=>(derive().byEx[ex.id]||[]).filter(e=>e.sets.some(s=>s.w>0));   // sesiones con peso apuntado
+const barTBD=ex=>isBar(ex)&&ex.bar==null&&wSes(ex).length>0;   // falta saber si sus pesos son por lado o totales
+const barOn=ex=>ex.bar!=null||(isBar(ex)&&!wSes(ex).length);
+/* Barra que sale escrita: la última que usaste en cualquier ejercicio; si no hay, 10 kg */
+const defBar=()=>{const e=[...derive().sorted].reverse().find(e=>{const x=exById(e.exId);return x&&x.bar>0;});return e?exById(e.exId).bar:10;};
+const toTotal=(w,bar)=>Math.round((2*w+bar)*100)/100;
+/* Encima de las series: barra + 2 × lo de un lado = total. Se puede escribir por cualquiera de los dos sitios */
+function renderBar(){
+  const ex=exById($('exSel').value),box=$('barBox'),on=!!ex&&barOn(ex);
+  setLbl('kgLbl',on?'Total (kg)':'Peso (kg)');
+  if(!ex||editingId||(!on&&!barTBD(ex))){box.innerHTML='';return;}
+  if(!on){box.innerHTML='<div class="bar-q">¿Estos pesos son solo los de un lado?<button type="button" class="btn small" data-act="bar-open" data-ex="'+esc(ex.id)+'">Pasar a peso total</button></div>';return;}
+  const b=ex.bar!=null?ex.bar:defBar();
+  box.innerHTML='<div class="bar-r"><label>Barra<input type="text" inputmode="decimal" id="barKg" value="'+fmtW(b)+'" data-bar="'+b+'"></label><span>+ 2 ×</span>'+
+    '<label>Por lado<input type="text" inputmode="decimal" id="barSide" placeholder="kg"></label><b id="barTot"></b></div>';
+  syncBar();
+}
+const barRow=()=>setPairs().find(p=>p[1].value.trim()==='')||null;   // primera serie sin repeticiones: la que vas a hacer
+function syncBar(){
+  const b=$('barKg'),s=$('barSide');if(!b||!s)return;
+  const bar=Math.max(0,num(b.value)),L=setPairs(),p=barRow()||L[L.length-1],w=p?num(p[0].value):0;
+  if(document.activeElement!==s)s.value=w>0&&w>=bar?fmtW((w-bar)/2):'';
+  $('barTot').textContent=w>0?'= '+fmtW(w)+' kg':'';
+}
+$('barBox').addEventListener('input',e=>{
+  const b=$('barKg'),s=$('barSide'),bar=Math.max(0,num(b.value));
+  if(e.target===s){
+    const p=barRow();s.dataset.man=s.value.trim()?'1':'';
+    if(p&&s.value.trim()){p[0].value=fmtW(2*num(s.value)+bar);carryW(p[0],setPairs());}
+  }else if(e.target===b){
+    /* Si ya habías escrito lo de un lado, los discos son los que son y cambia el total; si no, el total se mantiene y cambia lo que pones a cada lado */
+    const d=bar-num(b.dataset.bar);b.dataset.bar=bar;
+    if(s.dataset.man)[...$('sets').querySelectorAll('.set')].forEach(r=>{const w=r.querySelector('input');if(num(w.value)>0){w.value=fmtW(num(w.value)+d);if(w.dataset.man!=null)w.dataset.man=w.value;}});
+  }
+  renderLive();
+});
+$('barBox').addEventListener('change',e=>{
+  if(e.target!==$('barKg'))return;
+  const ex=exById($('exSel').value),v=num($('barKg').value);
+  if(!ex||$('barKg').value.trim()===''||v<0||v>BAR_MAX){toast('Escribe lo que pesa la barra, en kg');return;}
+  ex.bar=v;save();
+});
+/* Hoja para pasar a total lo apuntado por lado */
+let BARC=null;
+function openBar(id){
+  if(typedNow()){toast('Guarda antes el ejercicio que estás apuntando');return;}
+  BARC={how:{},bar:{},skip:new Set(),undo:null,msg:'',more:false};
+  const bp=S.exercises.find(e=>MOVES.bp.rx.test(canon(e.name))&&barTBD(e));if(bp)BARC.how[bp.id]='side';   // el que Elías dijo que apuntaba por lado
+  if(id&&exById(id))BARC.how[id]='side';
+  renderBarC();$('barSheet').hidden=false;document.body.style.overflow='hidden';$('barBody').scrollTop=0;
+}
+function closeBar(){$('barSheet').hidden=true;document.body.style.overflow='';BARC=null;}
+const barOf=ex=>BARC.bar[ex.id]!=null?num(BARC.bar[ex.id]):ex.bar!=null?ex.bar:isBar(ex)?10:0;
+const topOf=e=>Math.max(...eff(e.sets).map(s=>s.w));
+function barCard(ex){
+  const L=wSes(ex).slice().reverse(),how=BARC.how[ex.id],l=L.find(e=>!BARC.skip.has(e.id)&&topOf(e)>0)||L[0],b=barOf(ex);
+  const seg=(v,t)=>'<button type="button" data-act="bar-how" data-ex="'+esc(ex.id)+'" data-v="'+v+'" aria-pressed="'+(how===v)+'">'+t+'</button>';
+  return '<div class="dup-g" data-bx="'+esc(ex.id)+'"><div class="bar-h"><span class="mfig">'+figSVG(figFor(ex))+'</span><span>'+esc(ex.name)+'<small>'+plural(L.length,'sesión','sesiones')+' · última: '+fmtW(topOf(L[0]))+' kg</small></span></div>'+
+    '<div class="seg sm" role="group" aria-label="Cómo apuntabas '+esc(ex.name)+'">'+seg('side','Solo un lado')+seg('tot','Ya era el total')+'</div>'+
+    (how==='side'?'<div class="bar-in"><label for="bk-'+esc(ex.id)+'">'+(isBar(ex)?'Barra':'Barra o carro')+'</label><input type="text" inputmode="decimal" id="bk-'+esc(ex.id)+'" data-bk="'+esc(ex.id)+'" value="'+esc(BARC.bar[ex.id]!=null?BARC.bar[ex.id]:fmtW(b))+'"><span>kg</span><b data-bp>'+fmtW(topOf(l))+' → '+fmtW(toTotal(topOf(l),b))+' kg</b></div>'+
+      '<details class="fold"'+(BARC.op===ex.id?' open':'')+' data-bo="'+esc(ex.id)+'"><summary>Ver sesión a sesión</summary><p class="hint" style="margin:0">Si alguna ya estaba en total, tócala y se queda como está.</p><div class="bar-l">'+
+      L.map(e=>{const on=!BARC.skip.has(e.id),w=topOf(e);return '<button type="button" data-act="bar-ses" data-ex="'+esc(ex.id)+'" data-e="'+esc(e.id)+'" aria-pressed="'+on+'">'+ic('check')+'<span>'+esc(fmtDate(e.date))+'</span><span>'+(on&&w>0?fmtW(w)+' → '+fmtW(toTotal(w,b))+' kg':fmtW(w)+' kg · igual')+'</span></button>';}).join('')+'</div></details>':'')+'</div>';
+}
+function renderBarC(){
+  const all=S.exercises.filter(e=>e.unit!=='s'&&!e.tot&&wSes(e).length).sort((a,b)=>CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat)||byName(a,b)),A=all.filter(barTBD).sort((a,b)=>(MOVES.bp.rx.test(canon(b.name))?1:0)-(MOVES.bp.rx.test(canon(a.name))?1:0)),B=all.filter(e=>!A.includes(e)),done=S.exercises.filter(e=>e.tot);
+  $('barBody').innerHTML=(BARC.msg?'<div class="plan-ok dup-ok"><span>'+BARC.msg+'</span>'+(BARC.undo?'<button type="button" class="btn small" data-act="bar-undo">Deshacer</button>':'')+'</div>':'')+
+    '<p class="hint">Total = lo de un lado × 2 + la barra. Dime cómo apuntabas cada ejercicio; los que dejes sin elegir no se tocan. <button type="button" class="linkbtn" style="padding:0" data-act="dup-export">Exportar una copia antes</button></p>'+
+    A.map(e=>barCard(e)).join('')+
+    (B.length?'<details class="alt-grp" data-more'+(BARC.more||!A.length?' open':'')+'><summary>Otros ejercicios <span>'+B.length+'</span></summary>'+B.map(e=>barCard(e)).join('')+'</details>':'')+
+    (done.length?'<p class="hint">Ya pasados a total: '+esc(done.map(e=>e.name).join(', '))+'.</p>':'')+
+    '<div class="add-go"><button type="button" class="btn primary" data-act="bar-go" id="barGo"></button></div>';
+  barGoSync();
+}
+const barSel=v=>Object.keys(BARC.how).filter(id=>BARC.how[id]===v).map(exById).filter(Boolean);
+function barGoSync(){
+  const C=barSel('side'),T=barSel('tot'),b=$('barGo');b.disabled=!C.length&&!T.length;
+  b.textContent=C.length===1?'Pasar '+C[0].name+' a total':C.length?'Pasar '+C.length+' ejercicios a total':T.length?'Guardar':'Elige cómo apuntabas';
+}
+function barApply(){
+  const C=barSel('side'),T=barSel('tot');if(!C.length&&!T.length)return;
+  const bad=C.find(e=>{const r=BARC.bar[e.id];return r!=null&&(String(r).trim()===''||num(r)<0||num(r)>BAR_MAX);});
+  if(bad){toast('Revisa la barra de '+bad.name);return;}
+  if(C.length&&!confirm('Se van a cambiar los pesos guardados:\n\n'+C.map(e=>'· '+e.name+': '+plural(wSes(e).filter(x=>!BARC.skip.has(x.id)).length,'sesión','sesiones')+', barra de '+fmtW(barOf(e))+' kg').join('\n')+'\n\n¿Continuar?'))return;
+  const undo=JSON.stringify(S);
+  if(!LS.get('progreso_v1_antes_barra'))LS.set('progreso_v1_antes_barra',undo);   // copia interna de seguridad
+  C.forEach(ex=>{
+    const bar=barOf(ex);
+    wSes(ex).forEach(e=>{if(!BARC.skip.has(e.id))e.sets.forEach(x=>{if(x.w>0)x.w=toTotal(x.w,bar);});});
+    ex.bar=bar;ex.tot=1;
+  });
+  T.forEach(ex=>{if(ex.bar==null)ex.bar=isBar(ex)?10:0;});
+  S.plan.kg=1;
+  if(!save()){S=JSON.parse(undo);DV=null;return;}
+  resetForm();if(curTab==='ex')renderExercises();
+  BARC={how:{},bar:{},skip:new Set(),undo,msg:C.length?'<b>Hecho.</b> En total: '+esc(C.map(e=>e.name).join(', '))+'.':'<b>Guardado.</b> Sus pesos se quedan como estaban.',more:false};
+  renderBarC();$('barBody').scrollTop=0;
+}
+$('barBody').addEventListener('input',e=>{
+  const id=e.target.dataset.bk;if(!id)return;
+  const ex=exById(id),card=e.target.closest('.dup-g'),L=wSes(ex).slice().reverse();BARC.bar[id]=e.target.value;
+  const b=barOf(ex),l=L.find(x=>!BARC.skip.has(x.id)&&topOf(x)>0)||L[0];
+  card.querySelector('[data-bp]').textContent=fmtW(topOf(l))+' → '+fmtW(toTotal(topOf(l),b))+' kg';
+  card.querySelectorAll('.bar-l button').forEach(x=>{const s=L.find(y=>y.id===x.dataset.e),w=topOf(s);if(!BARC.skip.has(s.id)&&w>0)x.lastElementChild.textContent=fmtW(w)+' → '+fmtW(toTotal(w,b))+' kg';});
+});
 
 /* ---------- HOY ---------- */
 let editingId=null;
@@ -2516,6 +2780,7 @@ function infoHTML(ex,prev,bw){
 function renderLast(){
   const exId=$('exSel').value,box=$('last'),ex=exById(exId);
   $('prefRow').innerHTML=ex&&!BASICS.some(k=>isBasic(ex,k))?prefHTML(ex.name,true):'';
+  renderBar();
   if(!ex){box.className='last empty';box.textContent='Elige un ejercicio para ver tu último registro.';return;}
   const prev=refEntry();
   if(!prev){box.className='last';box.innerHTML='<div class="k">Primera vez con este ejercicio</div>'+infoHTML(ex,null,isBWName(ex.name));renderLive();return;}
@@ -2539,6 +2804,7 @@ function renderLast(){
 }
 /* Marcador en directo: carga de las series que estás escribiendo frente a la última vez */
 function renderLive(){
+  syncBar();
   const box=$('live'),exId=$('exSel').value;
   const E=exId?readSets().filter(s=>!s.wu):[];
   if(!E.length){box.innerHTML='';return;}
@@ -2769,6 +3035,7 @@ $('saveBtn').addEventListener('click',()=>{
   if(!sets.length){toast('Añade al menos una serie con reps');return;}
   const date=$('date').value||todayISO();
   let id=editingId,wasEdit=!!editingId;
+  if(!wasEdit&&$('barKg')){const v=num($('barKg').value),x=exById(exId);if($('barKg').value.trim()!==''&&v<=BAR_MAX)x.bar=Math.max(0,v);else if(x.bar==null)x.bar=defBar();}   // la barra de hoy, para la próxima vez
   fixDay(date);
   const cur=id?S.entries.find(x=>x.id===id):null;
   if(cur)Object.assign(cur,{date,exId,sets,note:$('note').value.trim()});
@@ -3129,7 +3396,8 @@ function pickFig(f){
 }
 $('gallery').addEventListener('click',e=>{if(e.target===$('gallery'))closeGallery();});
 $('altSheet').addEventListener('click',e=>{if(e.target===$('altSheet'))closeAlt();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('gallery').hidden)closeGallery();if(!$('altSheet').hidden)closeAlt();if(!$('dupSheet').hidden)closeDup();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('gallery').hidden)closeGallery();if(!$('altSheet').hidden)closeAlt();if(!$('dupSheet').hidden)closeDup();if(!$('barSheet').hidden)closeBar();});
+$('barSheet').addEventListener('click',e=>{if(e.target===$('barSheet'))closeBar();});
 $('dupSheet').addEventListener('click',e=>{if(e.target===$('dupSheet'))closeDup();});
 $('exName').addEventListener('input',()=>{if(!formFig)renderFormFig();});
 $('exCat').addEventListener('change',()=>{if(!formFig)renderFormFig();});
@@ -3168,6 +3436,7 @@ function renderExercises(){
   const nd=realEx().length>1?dupGroups().length:0,lk=realEx().filter(lacks),no=Object.keys(S.plan.pref||{}).filter(k=>S.plan.pref[k]<0).sort((a,b)=>a.localeCompare(b,'es'));
   $('exList').innerHTML='<h2 data-ic="list">'+ic('list')+'Tus ejercicios <small>'+realEx().length+'</small></h2>'+
     (realEx().length>1?'<button type="button" class="btn" style="width:100%" data-act="dup-open">'+ic('merge')+'Unir ejercicios repetidos'+(nd?' · '+plural(nd,'posible','posibles'):'')+'</button>':'')+
+    (realEx().some(e=>e.unit!=='s'&&!e.tot&&wSes(e).length)?'<button type="button" class="btn" style="width:100%;margin-top:8px" data-act="bar-open">'+ic('barbell')+'Pasar pesos a peso total</button>':'')+
     (lk.length?'<div class="card lk"><div class="lk-h">'+ic('warn')+'<b>'+plural(lk.length,'ejercicio')+' sin dibujo ni descripción</b></div><p class="hint">'+esc(lk.map(e=>e.name).join(', '))+'. Copia el aviso, pégalo en tu proyecto de Claude y te los preparo.</p><button type="button" class="btn" style="width:100%;margin-top:10px" data-act="ask-copy">'+ic('copy')+'Copiar el aviso para Claude</button></div>':'')+h+
     (no.length?'<details class="card no-l"><summary><span>'+ic('nope')+' No quiero que me sugieras · '+no.length+'</span></summary>'+no.map(n=>'<div class="no-r"><span>'+esc(cap(n))+'</span><button type="button" class="btn small" data-act="pref" data-n="'+esc(n)+'" data-v="-1">Volver a sugerir</button></div>').join('')+'</details>':'');
 }
@@ -3235,11 +3504,13 @@ function mergeEx(keep,drop){
   const gone=new Set(drop.filter(id=>id!==keep&&exById(id)));
   if(!exById(keep)||!gone.size)return false;
   const P=S.plan,slots=BASICS.filter(k=>{const e=moveEx(k);return e&&gone.has(e.id);});
-  const cur=$('exSel').value,to=id=>gone.has(id)?keep:id;
+  const cur=$('exSel').value,to=id=>gone.has(id)?keep:id,src=[keep].concat(drop).map(exById).find(e=>e&&wSes(e).length);
   S.entries.forEach(e=>{e.exId=to(e.exId);});
   Object.keys(P.pick).forEach(k=>{P.pick[k]=to(P.pick[k]);});
   drop.forEach(id=>{const e=exById(id);if(e&&id!==keep&&prefOf(e.name)){if(!prefOf(exById(keep).name))setPref(exById(keep).name,prefOf(e.name));setPref(e.name,0);}});
   if(P.did)Object.keys(P.did).forEach(k=>{P.did[k]=[...new Set(P.did[k].map(to))];});
+  if(P.alt)Object.keys(P.alt).forEach(k=>{const a=P.alt[k];if(a.c)a.c=to(a.c);if(a.s)a.s=a.s.map(to);});
+  if(src&&src.id!==keep){['bar','tot'].forEach(f=>{if(src[f]!=null)exById(keep)[f]=src[f];else delete exById(keep)[f];});}   // manda el que tiene pesos apuntados
   S.exercises=S.exercises.filter(e=>!gone.has(e.id));
   DV=null;
   slots.forEach(k=>{const e=moveEx(k);if(!e||e.id!==keep)P.pick[k]=keep;});   // si era uno de tus básicos, sigue siéndolo con el nombre que se queda
@@ -3282,6 +3553,8 @@ function dupSync(){
 }
 function dupJoin(keep,ids){
   const k=exById(keep),D=ids.filter(id=>id!==keep).map(exById).filter(Boolean);if(!k||!D.length)return;
+  const W=[k].concat(D).filter(e=>wSes(e).length);
+  if(W.some(e=>(e.bar==null)!==(W[0].bar==null))){toast('Uno está en peso total y el otro no: pásalos antes a peso total');return;}
   if(D.some(e=>(e.unit||'')!==(k.unit||''))){toast('No se pueden unir: uno va en segundos y otro en reps');return;}
   const n=S.entries.filter(e=>D.some(x=>x.id===e.exId)).length,names=D.map(e=>'«'+e.name+'»').join(', ');
   if(!confirm('¿Unir '+names+' en «'+k.name+'»?\n\n'+(n?plural(n,'sesión pasará','sesiones pasarán')+' a «'+k.name+'»':'No hay sesiones que pasar')+' y '+(D.length>1?'esos nombres desaparecerán':'ese nombre desaparecerá')+' de tu lista.'))return;
@@ -3393,6 +3666,7 @@ function delExercise(id){
   S.exercises=S.exercises.filter(x=>x.id!==id);
   S.entries=S.entries.filter(x=>x.exId!==id);
   if(S.plan.did)Object.keys(S.plan.did).forEach(k=>{S.plan.did[k]=S.plan.did[k].filter(x=>x!==id);if(!S.plan.did[k].length)delete S.plan.did[k];});
+  Object.keys(S.plan.alt||{}).forEach(k=>{const a=altOf(k),o={};if(a.c===id)o.c=null;if(a.s&&a.s.includes(id)){const l=a.s.map(x=>x===id?null:x);o.s=l.some(Boolean)?l:null;}if(Object.keys(o).length)setAlt(k,o);});
   planSync();
   if(editingExId===id)resetExForm();
   if(!save())return;
@@ -3475,7 +3749,7 @@ document.addEventListener('click',ev=>{
       else toast(on?'Quitado':v>0?'Te lo sugeriré más a menudo':'No te lo volveré a sugerir',!on&&v>0);
       if(curTab==='ex'){if(el.closest('.no-l'))renderExercises();break;}
       /* En Hoy: si no te gusta y no has escrito nada, se cierra y sale otra sugerencia en su lugar */
-      const typed=[...document.querySelectorAll('#sets input[inputmode="numeric"],#ssForm:not([hidden]) input[inputmode="numeric"]')].some(i=>i.value.trim()!=='');
+      const typed=typedNow();
       if(!on&&v<0&&!typed&&!editingId){SS=null;resetForm();}else if(!SS&&!editingId&&!typed){renderDayCard();placeForm();}
       break;
     }
@@ -3485,13 +3759,45 @@ document.addEventListener('click',ev=>{
       break;
     }
     case 'warm':toggleWarm($('date').value);break;
-    case 'sg-more':SGO[el.dataset.b]=(SGO[el.dataset.b]||0)+1;renderLog();break;
+    /* «Otra» sugerencia. Lo que tuvieras abierto sin escribir se cierra; si ya habías escrito repeticiones, sigue en «También hoy» */
+    case 'sg-more':{
+      const date=$('date').value,A=altOf(date),k=el.dataset.b,typed=typedNow(),pl=dayPlan(date);
+      if(k==='s'){if(SS&&SS.pair!=null&&!typed)SS=null;setAlt(date,{s:null,os:(A.os||0)+1});}
+      else{if(!typed&&!editingId&&pl.comp&&pl.comp.id&&$('exSel').value===pl.comp.id)$('exSel').value='';setAlt(date,{c:null,oc:(A.oc||0)+1});}
+      pruneTmp();if(!save())return;
+      renderLog();break;
+    }
+    case 'slot-open':openSlot(el.dataset.b,+el.dataset.i||0);break;
+    case 'slot-pick':{
+      if(!ALTN||!ALTN.slot)break;
+      let e=el.dataset.id?exById(el.dataset.id):null;
+      if(!e&&el.dataset.name)e=createEx(el.dataset.name,el.dataset.cat);
+      if(e)useSlot(e);break;
+    }
+    case 'slot-create':{
+      if(!ALTN||!ALTN.slot)break;
+      const name=cap($('altQ').value.trim().replace(/\s+/g,' ')).slice(0,60);if(!name)break;
+      let e=exByName(name);
+      if(!e){const c=CATS[$('altCat').value]?$('altCat').value:ALTN.def;e={id:uid(),name,cat:c,group:CATS[c].label,ecn:ALTN.ecn||ecnOf(name,c)};S.exercises.push(e);}
+      useSlot(e);break;
+    }
+    /* Pasar a peso total */
+    case 'bar-open':openBar(el.dataset.ex);break;
+    case 'bar-close':closeBar();break;
+    case 'bar-how':{const x=el.dataset.ex,v=el.dataset.v;if(BARC.how[x]===v)delete BARC.how[x];else BARC.how[x]=v;const c=el.closest('.dup-g');c.outerHTML=barCard(exById(x));barGoSync();break;}
+    case 'bar-ses':{const x=el.dataset.e;if(BARC.skip.has(x))BARC.skip.delete(x);else BARC.skip.add(x);BARC.op=el.dataset.ex;el.closest('.dup-g').outerHTML=barCard(exById(el.dataset.ex));break;}
+    case 'bar-go':barApply();break;
+    case 'bar-undo':{
+      S=JSON.parse(BARC.undo);if(!save())break;
+      resetForm();if(curTab==='ex')renderExercises();
+      BARC={how:{},bar:{},skip:new Set(),undo:null,msg:'Deshecho: todo vuelve a estar como antes.',more:false};renderBarC();$('barBody').scrollTop=0;break;
+    }
     case 'ses-swap':SWAP=!SWAP;renderLog();break;
     case 'ses-pick':{
       const date=$('date').value,t=el.dataset.t;if(!TYPES[t])break;
       /* Antes de empezar es solo la sesión que vas a hacer; en un día ya hecho, una corrección tuya que manda sobre todo */
       if(date<todayISO()||basicsOn(date).length)S.days[date]=t;else{delete S.days[date];S.plan.ses=S.plan.ses||{};S.plan.ses[date]=t;}
-      SWAP=false;
+      SWAP=false;setAlt(date,{c:null,s:null,oc:0,os:0});   // otra sesión, otras sugerencias
       if(!save())return;
       resetForm();toast((date===todayISO()?'Hoy: ':'')+TYPES[t].label);break;
     }
