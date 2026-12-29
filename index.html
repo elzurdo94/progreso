@@ -722,23 +722,37 @@ details.inf[open]>summary::after{content:"▴"}
 .wd.td .wf{opacity:1}
 .x-add{background:var(--surface)}
 header h1{font-size:clamp(20px,6vw,25px);white-space:nowrap}
-/* «Otra» y «Cambiar» en complementario y superserie (29/12/2026) */
-.sg-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.sg-2 .sg-b{justify-content:center;min-height:42px;font-size:14px}
-.sl-w{margin-top:12px}.sl-w .seg{margin-top:6px}
-.sl-w .seg button{padding:6px;line-height:1.2}
+/* Fila de un ejercicio: el dibujo se amplía, el resto lo abre y «Cambiar» va dentro de cada uno (29/12/2026) */
+.pi-f{flex:0 0 auto;padding:0;border:0;background:none;cursor:pointer;border-radius:12px;display:block}
+button.pi-n{width:100%;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.pi-sw{display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-top:6px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent-text);font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.pi-m .why{display:flex}
+button.mfig{border:0;padding:0;cursor:pointer}
+/* Dibujo en grande y en movimiento */
+.modal.zoom{align-items:center;padding:16px}
+.zoom-c{width:100%;max-width:460px;padding:14px 14px 16px;border-radius:24px;background:var(--bg);box-shadow:0 14px 50px var(--shadow)}
+.zoom-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:20px;font-weight:800;line-height:1.2}
+.zoom-f{margin-top:12px;padding:10px;border-radius:18px;background:var(--surface-2)}
+.zoom-c .mu{font-size:15px;text-align:center;margin-top:10px}
+.zoom-c .linkbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;min-height:40px;font-size:14px}
 /* Barra + discos = peso total (29/12/2026) */
-.bar-r{display:flex;align-items:flex-end;gap:7px;margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--panel)}
-.bar-r label{flex:0 0 60px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
-.bar-r label+span+label{flex-basis:74px}
+.bar-r{display:flex;align-items:flex-end;gap:12px;margin-top:14px;padding:10px 12px 12px;border-radius:14px;background:var(--panel)}
+.bar-r label,.bar-r .lb{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.bar-r label{flex:0 0 74px}
+.bar-r>div{flex:1;min-width:0}
 .bar-r input[type=text],.bar-in input[type=text]{padding:9px 4px;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface)}
-.bar-r label input[type=text]{display:block;margin-top:4px}
-.bar-r>span,.bar-r>b{line-height:44px;white-space:nowrap}
-.bar-r>span{font-weight:800;font-size:14px;color:var(--muted)}
-.bar-r>b{flex:1;text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
+.bar-r input[type=text],.bar-r .seg{margin-top:4px}
+.bar-r .seg{padding:3px}.bar-r .seg button{min-height:38px}
+/* Debajo de cada serie, el peso visto de la otra manera */
+.set .eq{grid-column:2/4;margin:-2px 0 0 4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.set .eq:empty{display:none}
+.set .eq b{color:var(--accent-text);font-size:17px;font-weight:800}
+.bar-ok{display:block}
+.bar-ok p{margin:0 0 4px}.bar-ok p b{font-variant-numeric:tabular-nums}
+.bar-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .bar-q{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--sel);font-size:14px;font-weight:700}
 .bar-q .btn,.bar-n .btn{flex:0 0 auto}
-.bar-q .btn{margin-top:8px;width:100%}
+.bar-2 .btn{width:100%}
 .bar-n{margin:0 0 12px}
 .bar-h{display:flex;align-items:center;gap:10px;font-weight:800}
 .bar-h .mfig{flex:0 0 52px;width:52px}
@@ -934,6 +948,10 @@ header h1{font-size:clamp(20px,6vw,25px);white-space:nowrap}
     <div class="sheet-h"><b id="galTitle">Elige la imagen del ejercicio</b><button type="button" class="icon-btn" data-act="gal-close" aria-label="Cerrar">✕</button></div>
     <div class="sheet-b" id="galBody"></div>
   </div>
+</div>
+
+<div class="modal zoom" id="zoom" hidden>
+  <div class="zoom-c" id="zoomC" role="dialog" aria-modal="true" aria-labelledby="zoomT"></div>
 </div>
 
 <div class="modal" id="altSheet" hidden>
@@ -1511,7 +1529,7 @@ function figSVG(id,anim){
   const prims=q=>tpl.front?frontPrims(tpl,q):sidePrims(tpl,q);
   const K=tpl.K?tpl.K.map(k=>normQ(Object.assign({},tpl.A,k))):null;   // movimientos con más de dos posturas
   const qa=normQ(tpl.A),qb=K?K[K.length-1]:tpl.B?normQ(Object.assign({},tpl.A,tpl.B)):null;
-  const doAnim=!!(anim&&qb&&!RM);
+  const doAnim=!!(anim&&qb&&(!RM||anim==='big'));   // en grande se mueve siempre: lo has pedido tú al tocarlo
   let frames;
   if(doAnim&&K){
     const n=K.length-1,up=[];
@@ -1536,6 +1554,19 @@ function figSVG(id,anim){
   if(!anim)FIG_CACHE[id]=out;
   return out;
 }
+
+/* ---------- Dibujo en grande y en movimiento, al tocarlo (29/12/2026) ---------- */
+function openZoom(el){
+  const own=el.dataset.ex?exById(el.dataset.ex):null,ex=own||{name:el.dataset.name,cat:el.dataset.cat},fid=figFor(ex),f=FIG[fid];
+  $('zoomC').innerHTML='<div class="zoom-h"><span id="zoomT">'+esc(ex.name)+'</span><button type="button" class="icon-btn" data-act="zoom-close" aria-label="Cerrar">✕</button></div>'+
+    '<div class="zoom-f">'+figSVG(fid,'big')+'</div><div class="mu">'+esc(f.mu||(CATS[ex.cat]||CATS.otro).label)+'</div>'+
+    (own&&!TMP.has(own.id)?'<button type="button" class="linkbtn" data-act="fig-pick" data-ex="'+esc(own.id)+'">'+ic('image')+'Cambiar imagen</button>':'');
+  $('zoom').hidden=false;document.body.style.overflow='hidden';
+  /* Crece desde el dibujo que has tocado */
+  const a=el.getBoundingClientRect(),c=$('zoomC'),b=c.getBoundingClientRect();
+  if(!RM&&c.animate&&b.width)c.animate([{transform:'translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px) scale('+Math.max(.1,a.width/b.width)+')',opacity:.2},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function closeZoom(){$('zoom').hidden=true;$('zoomC').innerHTML='';document.body.style.overflow='';}
 
 /* ---------- Estado y almacenamiento ---------- */
 const DEF_SETTINGS={goal:3,rmin:8,rmax:12,step:2.5,rest:180,bodyGoal:null};
@@ -1575,6 +1606,7 @@ function migrate(d){
     }
     let id=okId(e.id)?String(e.id):uid();if(seenE.has(id))id=uid();seenE.add(id);
     const en={id,date:e.date,exId,sets,note:e.note?String(e.note):'',created:+e.created||parse(e.date).getTime()};
+    if(typeof e.bar==='number'&&e.bar>=0&&e.bar<=BAR_MAX)en.bar=e.bar;   // kg de la barra de ese día (opcional, 29/12/2026)
     if(e.ss!=null&&okId(e.ss))en.ss=String(e.ss);   // registros de una misma superserie (opcional, 20/11/2026)
     out.entries.push(en);
   });
@@ -1606,7 +1638,9 @@ function migrate(d){
   {
     const p=d.plan&&typeof d.plan==='object'?d.plan:{},o=out.plan,seenD=new Set();
     if(isISO(p.start))o.start=p.start;
-    if(p.v3)o.v3=1;if(p.v4)o.v4=1;if(p.kg)o.kg=1;   // kg: ya se eligió qué ejercicios pasar a peso total
+    if(p.v3)o.v3=1;if(p.v4)o.v4=1;if(p.v5)o.v5=1;if(p.kg)o.kg=1;   // kg: ya se eligió qué ejercicios pasar a peso total
+    /* «conv» = lo que se acaba de pasar a peso total, para enseñarlo en Hoy y poder corregirlo; se borra con «Está bien» */
+    if(Array.isArray(p.conv)){const l=p.conv.map(c=>c&&remap[String(c.x)]&&Array.isArray(c.e)?{x:remap[String(c.x)],e:c.e.map(String).filter(okId)}:null).filter(Boolean);if(l.length)o.conv=l;}
     /* «ses» = sesión que tocaba o elegiste antes de empezar; «pref» = me gusta (1) / no me gusta (-1), por nombre de ejercicio (27/12/2026) */
     if(p.ses&&typeof p.ses==='object')Object.keys(p.ses).forEach(k=>{if(isISO(k)&&TYPES[p.ses[k]])(o.ses=o.ses||{})[k]=p.ses[k];});
     if(p.pref&&typeof p.pref==='object')Object.keys(p.pref).forEach(k=>{if(k&&k.length<=80&&(p.pref[k]===1||p.pref[k]===-1))(o.pref=o.pref||{})[k]=p.pref[k];});
@@ -1674,6 +1708,18 @@ function tune(){
       if(out.length&&mergeEx(k.id,out.map(e=>e.id)))BOOT=out[0].name+', unido a '+k.name;
     }
     P.v4=1;
+  }
+  if(!P.v5){   // 29/12/2026: Elías confirma que el press banca y la sentadilla estaban apuntados por lado, con una barra de unos 10 kg
+    const T0=Date.parse('2026-12-29T22:52:00+01:00'),conv=[];   // hora a la que se publicó la versión con peso total
+    S.exercises.filter(e=>isBar(e)&&!e.tot&&[MOVES.bp,MOVES.sq].some(m=>m.rx.test(canon(e.name)))).forEach(ex=>{
+      const L=wSes(ex).filter(e=>ex.bar==null||e.created<T0),ids=[];let prev=0;if(!L.length)return;
+      /* Una sesión que de golpe dobla a la anterior (y sube 20 kg o más) ya estaba corregida a mano: no se toca */
+      L.forEach(e=>{const w=topOf(e);if(prev&&w>=2*prev&&w-prev>=20)return;ids.push(e.id);if(w>0)prev=w;});
+      if(!conv.length)LS.set('progreso_v1_antes_v5',JSON.stringify(S));   // copia interna de seguridad
+      convert(ex,10,new Set(ids));conv.push({x:ex.id,e:ids});
+    });
+    if(conv.length){P.conv=conv;P.kg=1;BOOT=[BOOT,'Pesos pasados a total'].filter(Boolean).join(' · ');}
+    P.v5=1;DV=null;
   }
   if(!P.v3){   // al quitar las fases: tus básicos siguen a 3–5 repeticiones (se cambia en Ejercicios → Editar)
     BASICS.forEach(k=>{const e=moveEx(k);if(e&&(!e.range||e.range==='5-8'))e.range='3-5';});
@@ -1983,7 +2029,7 @@ function entryHTML(e){
   const reps=bw||m.e1<=0;
   const tag=m.skip?(m.n===0?'Solo aproximación':'Sin lastre'):m.pct==null?(m.prev?'—':'1ª vez'):arrowOf(m.pct)+' '+gainTxt(m.dtop,m.pct,reps?repU(ex).trim():'kg');
   return '<div class="item" data-id="'+esc(e.id)+'">'+
-    '<div class="title"><span class="nm"><span class="mfig">'+figSVG(figFor(ex))+'</span><span>'+esc(ex?ex.name:'(ejercicio borrado)')+(m.isPR?'<span class="pr-badge">'+ic('trophy')+'Récord</span>':'')+'</span></span>'+
+    '<div class="title"><span class="nm">'+(ex?'<button type="button" class="mfig" data-act="fig-big" data-ex="'+esc(ex.id)+'" aria-label="Ver en grande: '+esc(ex.name)+'">'+figSVG(figFor(ex))+'</button>':'<span class="mfig">'+figSVG('generic')+'</span>')+'<span>'+esc(ex?ex.name:'(ejercicio borrado)')+(m.isPR?'<span class="pr-badge">'+ic('trophy')+'Récord</span>':'')+'</span></span>'+
     '<span class="tag trend-'+tr+'" title="Cambio '+(reps?'de tus repeticiones máximas':'de tu peso máximo')+' respecto a la sesión anterior">'+tag+'</span></div>'+
     setChips(e.sets,bw,m.best,ex)+
     '<div class="kv">'+(reps?'<span>Máx. <b>'+Math.max(...eff(e.sets).map(s=>s.r))+repU(ex)+'</b></span>':'<span>Peso máx. <b>'+fmtW(m.top)+' kg</b></span><span>1RM est. <b>'+fmt1(m.e1)+' kg</b></span>')+'<span>Series efectivas <b>'+m.n+'</b></span></div>'+
@@ -2317,12 +2363,16 @@ function setFreq(n){
   if(!save())return;
   renderLog();toast(n+' días por semana',true);
 }
-/* Fila de un ejercicio: el muñequito y el nombre. Todo lo demás está dentro, al tocarlo */
+/* Fila de un ejercicio: el muñequito (al tocarlo se ve en grande) y el nombre. Todo lo demás está dentro, al tocar la fila.
+   o.sw = [hueco, posición]: lleva su propio «Cambiar» */
 function exRowHTML(o,c){
-  const ex=o.id?exById(o.id):null,log=!!ex&&c.E.some(e=>e.exId===ex.id),dn=log||(!!ex&&c.did.includes(ex.id));
+  const ex=o.id?exById(o.id):null,log=!!ex&&c.E.some(e=>e.exId===ex.id),dn=log||(!!ex&&c.did.includes(ex.id)),nm=esc(ex?ex.name:o.name);
   const ref=ex?' data-ex="'+esc(ex.id)+'"':' data-name="'+esc(o.name)+'" data-cat="'+o.cat+'"',b=(o.basic?' data-basic="1"':'')+(log?' data-log="1"':'');
   return '<div class="pi-row'+(o.basic?' big':'')+'"'+(ex?' data-ex="'+esc(ex.id)+'"':'')+(o.xs?' data-xs="1"':'')+'>'+
-    '<button type="button" class="pi'+(ex&&ex.id===c.cur?' on':'')+(dn?' done':'')+'" data-act="open"'+ref+b+'><span class="mfig">'+figSVG(figFor(ex||o))+'</span><span class="pi-m"><span class="pi-n">'+esc(ex?ex.name:o.name)+'</span>'+(o.why?whyHTML(o):'')+'</span></button>'+
+    '<div class="pi'+(ex&&ex.id===c.cur?' on':'')+(dn?' done':'')+'" data-act="open"'+ref+b+'>'+
+      '<button type="button" class="pi-f" data-act="fig-big"'+ref+' aria-label="Ver en grande: '+nm+'"><span class="mfig">'+figSVG(figFor(ex||o))+'</span></button>'+
+      '<div class="pi-m"><button type="button" class="pi-n">'+nm+'</button>'+(o.why?whyHTML(o):'')+
+        (o.sw&&!dn?'<button type="button" class="pi-sw" data-act="slot-open" data-b="'+o.sw[0]+'" data-i="'+o.sw[1]+'" aria-label="Cambiar '+nm+' por otro">'+ic('swap')+'Cambiar</button>':'')+'</div></div>'+
     '<button type="button" class="pi-ck" data-act="did"'+ref+b+' aria-pressed="'+dn+'" aria-label="'+(log?'Apuntado: ':dn?'Hecho: ':'Marcar como hecho, sin apuntar: ')+esc(o.name)+'">'+ic('check')+'</button></div>';
 }
 /* «Hoy toca ESPALDA», «Hoy has hecho PECHO», «El sábado hiciste PIERNA»… */
@@ -2344,17 +2394,17 @@ function renderDayCard(){
   if(SS&&SS.pair!=null&&SS.ids.join()!==pl.pair.map(o=>o.id).join()){SS.pair=null;if(!$('ssForm').querySelector('.ss-hd'))$('ssForm').insertAdjacentHTML('afterbegin',SS_HD);}
   const c={cur,did:pl.did,E:pl.E},ref=e=>({id:e.id,name:e.name,cat:e.cat});
   const head=(k,tx,x)=>'<div class="pb-h"><span class="pb-n">'+ic(k)+'</span><span class="pb-t">'+tx+'</span>'+(x||'')+'</div>';
-  const two=k=>'<div class="sg-2"><button type="button" class="sg-b" data-act="sg-more" data-b="'+k+'" aria-label="Otra sugerencia">'+ic('refresh')+'Otra</button><button type="button" class="sg-b" data-act="slot-open" data-b="'+k+'" aria-label="Elegir a mano">'+ic('swap')+'Cambiar</button></div>';
+  const other=k=>'<button type="button" class="sg-b" data-act="sg-more" data-b="'+k+'" aria-label="Otra sugerencia">'+ic('refresh')+'Otra</button>',sw=(o,k,i)=>Object.assign({},o,{sw:[k,i]});
   const shown=new Set([bo].concat(pl.comp||[],pl.pair).map(o=>o.name.toLowerCase()));
   const bdone=!!be&&(c.E.some(e=>e.exId===be.id)||c.did.includes(be.id)),w0=bkOf(date).includes(0);
-  let h=(!S.plan.kg&&S.exercises.some(barTBD)?'<div class="viewing bar-n"><span>Pasa a peso total lo que apuntabas por lado</span><button type="button" class="btn small" data-act="bar-open">Empezar</button></div>':'')+'<div class="card plan">'+viewingHTML(date)+weekStripHTML(date)+
+  let h=convHTML()+(!S.plan.kg&&S.exercises.some(barTBD)?'<div class="viewing bar-n"><span>Pasa a peso total lo que apuntabas por lado</span><button type="button" class="btn small" data-act="bar-open">Empezar</button></div>':'')+'<div class="card plan">'+viewingHTML(date)+weekStripHTML(date)+
     '<div class="ses-h" style="--c:'+tInfo(t).c+'"><div class="ses-m"><div class="ses-k">'+sesKicker(date,bdone)+'</div><div class="plan-t">'+typeName(t)+'</div><button type="button" class="ses-sw" data-act="ses-swap" aria-expanded="'+SWAP+'">'+ic('swap')+'Cambiar de sesión</button></div><span class="ses-f">'+typeFig(t)+'</span></div>'+
     (SWAP?'<div class="ses-o">'+TYPE_ORDER.map(k=>'<button type="button" data-act="ses-pick" data-t="'+k+'" aria-pressed="'+(k===t)+'" style="--c:'+TYPES[k].c+'">'+typeFig(k)+TYPES[k].label+'</button>').join('')+'</div>':'')+'</div>'+
     '<h2 class="phs-h" data-ic="1">'+ic('barbell')+'Fases del entrenamiento</h2><div class="phs">'+
     '<div class="pb pb0 k-cal'+(w0?' ok':'')+'">'+head('heart','Calentamiento','<button type="button" class="pi-ck" data-act="warm" aria-pressed="'+w0+'" aria-label="Marcar el calentamiento como hecho">'+ic('check')+'</button>')+'</div>'+
     '<div class="pb k-fue'+(bdone?' ok':'')+'">'+head('barbell','Básico de fuerza','<button type="button" class="sg-b" data-act="plan-alt" data-key="'+D.f+'" aria-label="Cambiar '+esc(bo.name)+' por otro básico">'+ic('swap')+'Cambiar</button>')+exRowHTML(bo,c)+'</div>'+
-    '<div class="pb sg k-com">'+head('bulb','Complementario')+two('c')+(pl.comp?exRowHTML(pl.comp,c):'')+'</div>'+
-    '<div class="pb sg k-sup">'+head('link','Superserie')+two('s')+(pl.pair.length?'<div class="ss-pack" data-pair="0">'+pl.pair.map(o=>exRowHTML(o,c)).join('<span class="ss-l">'+ic('link')+'</span>')+'</div>':'')+'</div>';
+    '<div class="pb sg k-com">'+head('bulb','Complementario',other('c'))+(pl.comp?exRowHTML(sw(pl.comp,'c',0),c):'')+'</div>'+
+    '<div class="pb sg k-sup">'+head('link','Superserie',other('s'))+(pl.pair.length?'<div class="ss-pack" data-pair="0">'+pl.pair.map((o,i)=>exRowHTML(sw(o,'s',i),c)).join('<span class="ss-l">'+ic('link')+'</span>')+'</div>':'')+'</div>';
   /* Lo demás que has hecho ese día (las superseries, juntas), lo que estás apuntando ahora y el botón para añadir otro */
   let xh='';const seen=new Set(),out=id=>{const e=exById(id);return !!e&&!shown.has(e.name.toLowerCase())&&!seen.has(id);};
   c.E.forEach(e=>{
@@ -2574,7 +2624,7 @@ function altNewSync(){
 }
 function closeAlt(){$('altSheet').hidden=true;document.body.style.overflow='';}
 /* ---------- «Cambiar» el complementario (k = 'c') o uno de los dos ejercicios de la superserie (k = 's', i = cuál) (29/12/2026) ----------
-   Arriba, los que mejor encajan en ese hueco; debajo, todos los demás por músculo. Vale solo para ese día: el siguiente vuelve a haber sugerencia. */
+   Cada ejercicio tiene su propio botón. Arriba, los que mejor encajan en ese hueco; debajo, todos los demás por músculo. Vale solo para ese día: el siguiente vuelve a haber sugerencia. */
 function openSlot(k,i){
   const date=$('date').value,pl=dayPlan(date),A=altOf(date),cur=k==='c'?pl.comp:pl.pair[i]||null,cats=k==='c'?pl.D.c:(pl.cats[i]&&(!cur||pl.cats[i].includes(cur.cat))?pl.cats[i]:cur?[cur.cat]:['espalda']);
   /* Lo que ya está en la sesión de hoy (elegido por ti o hecho) no se repite */
@@ -2590,7 +2640,7 @@ function openSlot(k,i){
   const best=top.slice(0,8),ci=cur?at(cur.name):null;if(ci&&!best.includes(ci))best.unshift(ci);
   const btn=o=>'<button type="button" class="alt-o" data-act="slot-pick" '+(o.mine?'data-id="'+esc(o.id)+'"':'data-name="'+esc(o.name)+'" data-cat="'+o.cat+'"')+' data-q="'+esc(lk(o))+'" aria-pressed="'+(o===ci)+'">'+
     '<span class="mfig">'+figSVG(figFor(o.ex||o))+'</span><span>'+esc(o.name)+'<small>'+esc(CATS[o.cat].label)+' · '+(o.mine?'tuyo':'nuevo')+'</small></span></button>';
-  let h=k==='s'&&pl.pair.length>1?'<div class="sl-w"><span class="lbl">¿Cuál cambias?</span><div class="seg sm" role="group" aria-label="Ejercicio de la superserie que cambias">'+pl.pair.map((o,j)=>'<button type="button" data-act="slot-open" data-b="s" data-i="'+j+'" aria-pressed="'+(j===i)+'">'+esc(o.name)+'</button>').join('')+'</div></div>':'';
+  let h='';
   h+='<input type="text" id="altQ" placeholder="Busca o escribe uno nuevo" aria-label="Buscar o crear ejercicio" autocomplete="off" style="margin-top:12px">'+
     '<p class="hint" id="altUsed" hidden>Ese ejercicio ya está en tu sesión de hoy.</p>'+
     '<div class="alt-sec"><div class="cat-h">Encajan bien aquí</div><div class="alt-list">'+best.map(btn).join('')+'</div></div>';
@@ -2602,7 +2652,7 @@ function openSlot(k,i){
   h+='<div id="altNew" class="add-new" hidden><label class="lbl" for="altCat">¿No está? Créalo. Grupo muscular</label><select id="altCat">'+catOptionsHTML()+'</select>'+
     '<span class="lbl" style="margin-top:12px">Tipo</span><div class="seg sm" id="altEcn" role="group" aria-label="Tipo de ejercicio">'+ECN_ORDER.map(t=>'<button type="button" data-act="alt-ecn" data-v="'+t+'" aria-pressed="false">'+ECN[t].t+'</button>').join('')+'</div>'+
     '<p class="hint" id="altNewHint"></p><button type="button" class="btn primary" style="margin-top:10px" data-act="slot-create" id="altCreate">Crear</button></div>';
-  $('altTitle').textContent=k==='c'?'Cambiar el complementario':'Cambiar la superserie';
+  $('altTitle').textContent='Cambiar: '+(cur?cur.name:'complementario');
   $('altBody').innerHTML=h;$('altSheet').hidden=false;document.body.style.overflow='hidden';$('altBody').scrollTop=0;
   ALTN={slot:k,i,cat:null,ecn:null,def:cats[0],busy};
   altWire(seen);
@@ -2631,42 +2681,93 @@ const barOn=ex=>ex.bar!=null||(isBar(ex)&&!wSes(ex).length);
 /* Barra que sale escrita: la última que usaste en cualquier ejercicio; si no hay, 10 kg */
 const defBar=()=>{const e=[...derive().sorted].reverse().find(e=>{const x=exById(e.exId);return x&&x.bar>0;});return e?exById(e.exId).bar:10;};
 const toTotal=(w,bar)=>Math.round((2*w+bar)*100)/100;
-/* Encima de las series: barra + 2 × lo de un lado = total. Se puede escribir por cualquiera de los dos sitios */
+/* Encima de las series: lo que pesa la barra y cómo quieres escribir el peso, en total o lo de un lado. Se guarda siempre el total.
+   getW / setW = peso total de una casilla, se escriba como se escriba. La casilla recuerda el total exacto (data-t) mientras no cambies su texto (data-s) */
+const MODE_KEY='progreso_modo_peso';   // solo en este móvil: 'side' = escribo lo de un lado; si no, el total
+const barNow=()=>{const b=$('barKg');return b?num(b.dataset.bar):0;};
+const sideMode=()=>!!$('barKg')&&LS.get(MODE_KEY)==='side';
+const isSide=x=>sideMode()&&!!x.closest('#sets');
+function getW(x){
+  const v=x.value.trim();
+  if(x.dataset.t!=null&&x.dataset.s===x.value)return num(x.dataset.t);
+  return v===''?0:isSide(x)?toTotal(Math.max(0,num(v)),barNow()):num(v);
+}
+function setW(x,t){
+  x.value=t==null?'':!isSide(x)?fmtW(t):t>=barNow()?fmtW((t-barNow())/2):'';
+  if(t==null){delete x.dataset.t;delete x.dataset.s;}else{x.dataset.t=t;x.dataset.s=x.value;}
+}
+const setInputs=()=>[...$('sets').querySelectorAll('input[inputmode="decimal"]')];
+/* Cambia algo de la caja (barra, modo) sin que cambie el peso total de ninguna serie */
+function keepW(fn){
+  const X=setInputs(),V=X.map(x=>x.value.trim()===''&&x.dataset.t==null?null:getW(x));
+  fn();X.forEach((x,i)=>setW(x,V[i]));
+}
 function renderBar(){
-  const ex=exById($('exSel').value),box=$('barBox'),on=!!ex&&barOn(ex);
-  setLbl('kgLbl',on?'Total (kg)':'Peso (kg)');
-  if(!ex||editingId||(!on&&!barTBD(ex))){box.innerHTML='';return;}
-  if(!on){box.innerHTML='<div class="bar-q">¿Estos pesos son solo los de un lado?<button type="button" class="btn small" data-act="bar-open" data-ex="'+esc(ex.id)+'">Pasar a peso total</button></div>';return;}
-  const b=ex.bar!=null?ex.bar:defBar();
-  box.innerHTML='<div class="bar-r"><label>Barra<input type="text" inputmode="decimal" id="barKg" value="'+fmtW(b)+'" data-bar="'+b+'"></label><span>+ 2 ×</span>'+
-    '<label>Por lado<input type="text" inputmode="decimal" id="barSide" placeholder="kg"></label><b id="barTot"></b></div>';
+  const ex=exById($('exSel').value),box=$('barBox'),on=!!ex&&barOn(ex),q=!!ex&&!on&&!editingId&&barTBD(ex);
+  keepW(()=>{
+    if(q)box.innerHTML='<div class="bar-q">¿Cómo están apuntados estos pesos?<div class="bar-2"><button type="button" class="btn small" data-act="bar-open" data-ex="'+esc(ex.id)+'">Solo un lado</button><button type="button" class="btn small" data-act="bar-is-tot" data-ex="'+esc(ex.id)+'">Ya es el total</button></div></div>';
+    else if(!on)box.innerHTML='';
+    else{
+      const k=ex.id+'|'+(editingId||''),e=editingId?S.entries.find(x=>x.id===editingId):null;
+      const b=$('barKg')&&box.dataset.k===k?barNow():e&&e.bar!=null?e.bar:ex.bar!=null?ex.bar:defBar();   // al corregir un día, la barra de ese día
+      const m=(v,t)=>'<button type="button" data-act="bar-mode" data-v="'+v+'" aria-pressed="'+((LS.get(MODE_KEY)==='side')===(v==='side'))+'">'+t+'</button>';
+      box.innerHTML='<div class="bar-r"><label>Barra (kg)<input type="text" inputmode="decimal" id="barKg" value="'+fmtW(b)+'" data-bar="'+b+'"></label>'+
+        '<div><span class="lb">Escribo el peso…</span><div class="seg sm" role="group" aria-label="Cómo escribes el peso">'+m('tot','Total')+m('side','De un lado')+'</div></div></div>';
+      box.dataset.k=k;
+    }
+  });
+  setLbl('kgLbl',on?(sideMode()?'Un lado (kg)':'Total (kg)'):'Peso (kg)');
   syncBar();
 }
-const barRow=()=>setPairs().find(p=>p[1].value.trim()==='')||null;   // primera serie sin repeticiones: la que vas a hacer
+/* Debajo de cada serie, el mismo peso visto de la otra manera */
 function syncBar(){
-  const b=$('barKg'),s=$('barSide');if(!b||!s)return;
-  const bar=Math.max(0,num(b.value)),L=setPairs(),p=barRow()||L[L.length-1],w=p?num(p[0].value):0;
-  if(document.activeElement!==s)s.value=w>0&&w>=bar?fmtW((w-bar)/2):'';
-  $('barTot').textContent=w>0?'= '+fmtW(w)+' kg':'';
+  const on=!!$('barKg'),side=sideMode(),bar=barNow();
+  [...$('sets').children].forEach(d=>{
+    const q=d.querySelector('.eq'),t=getW(d.querySelector('input'));if(!q)return;
+    q.innerHTML=!on||!(t>0)?'':side?'<b>= '+fmtW(t)+' kg</b> en total':t>bar?fmtW((t-bar)/2)+' kg a cada lado':t===bar?'Solo la barra':'';
+  });
 }
 $('barBox').addEventListener('input',e=>{
-  const b=$('barKg'),s=$('barSide'),bar=Math.max(0,num(b.value));
-  if(e.target===s){
-    const p=barRow();s.dataset.man=s.value.trim()?'1':'';
-    if(p&&s.value.trim()){p[0].value=fmtW(2*num(s.value)+bar);carryW(p[0],setPairs());}
-  }else if(e.target===b){
-    /* Si ya habías escrito lo de un lado, los discos son los que son y cambia el total; si no, el total se mantiene y cambia lo que pones a cada lado */
-    const d=bar-num(b.dataset.bar);b.dataset.bar=bar;
-    if(s.dataset.man)[...$('sets').querySelectorAll('.set')].forEach(r=>{const w=r.querySelector('input');if(num(w.value)>0){w.value=fmtW(num(w.value)+d);if(w.dataset.man!=null)w.dataset.man=w.value;}});
-  }
+  const b=$('barKg');if(e.target!==b)return;
+  const t=b.value.trim(),X=setInputs(),was=barNow(),bar=num(t),side=sideMode();
+  if(!/\d/.test(t)||bar<0||bar>BAR_MAX)return;   // a medio escribir: de momento sigue valiendo la barra anterior
+  /* Escribiendo lo de un lado: en las series que ya has tocado, los discos son los que son y cambia el total.
+     En las que siguen con el peso de la última vez se mantiene el total y cambia lo que toca poner a cada lado */
+  const i0=editingId?0:X.findIndex(x=>x.dataset.man!=null),V=X.map(x=>x.value.trim()===''&&x.dataset.t==null?null:getW(x));
+  b.dataset.bar=bar;
+  X.forEach((x,i)=>{
+    if(side&&i0>=0&&i>=i0&&x.value.trim()!==''){const l=V[i]-was;setW(x,Math.round((l+bar)*100)/100);if(x.dataset.man!=null)x.dataset.man=getW(x);}
+    else setW(x,V[i]);
+  });
   renderLive();
 });
 $('barBox').addEventListener('change',e=>{
   if(e.target!==$('barKg'))return;
-  const ex=exById($('exSel').value),v=num($('barKg').value);
-  if(!ex||$('barKg').value.trim()===''||v<0||v>BAR_MAX){toast('Escribe lo que pesa la barra, en kg');return;}
-  ex.bar=v;save();
+  const ex=exById($('exSel').value),t=$('barKg').value.trim(),v=num(t);
+  if(!ex||!/\d/.test(t)||v<0||v>BAR_MAX){$('barKg').value=fmtW(barNow());toast('Escribe lo que pesa la barra, en kg');return;}
+  if(!editingId){ex.bar=v;save();}   // la próxima vez sale esta barra
 });
+function setMode(v){
+  keepW(()=>{LS.set(MODE_KEY,v);});
+  $('barBox').querySelectorAll('[data-act="bar-mode"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+  setLbl('kgLbl',v==='side'?'Un lado (kg)':'Total (kg)');renderLive();
+}
+/* Pasa a total las sesiones elegidas de un ejercicio que estaba apuntado por lado, y lo contrario */
+function convert(ex,bar,ids){
+  S.entries.forEach(e=>{if(e.exId===ex.id&&ids.has(e.id)){e.sets.forEach(x=>{if(x.w>0)x.w=toTotal(x.w,bar);});e.bar=bar;}});
+  ex.bar=bar;ex.tot=1;DV=null;
+}
+function unconvert(ex,ids){
+  S.entries.forEach(e=>{if(e.exId===ex.id&&ids.has(e.id)&&e.bar!=null){e.sets.forEach(x=>{if(x.w>0)x.w=Math.max(0,Math.round((x.w-e.bar)*50)/100);});delete e.bar;}});
+  delete ex.bar;delete ex.tot;DV=null;
+}
+/* Aviso en Hoy: qué se ha pasado a peso total, con «Está bien» o «Corregir» */
+const convOf=()=>(S.plan.conv||[]).filter(c=>exById(c.x));
+function convHTML(){
+  const L=convOf();if(!L.length)return '';
+  const row=c=>{const ex=exById(c.x),l=wSes(ex).filter(e=>c.e.includes(e.id)&&topOf(e)>0).pop(),w=l?topOf(l):0;return l?'<p>'+esc(ex.name)+': '+fmtW((w-l.bar)/2)+' por lado → <b>'+fmtW(w)+' kg</b></p>':'';};
+  return '<div class="viewing bar-n bar-ok"><p><b>Pesos pasados a total, con barra de 10 kg.</b> Tu última sesión:</p>'+L.map(row).join('')+'<div class="bar-2"><button type="button" class="btn small" data-act="conv-ok">Está bien</button><button type="button" class="btn small" data-act="conv-fix">Corregir</button></div></div>';
+}
 /* Hoja para pasar a total lo apuntado por lado */
 let BARC=null;
 function openBar(id){
@@ -2712,8 +2813,7 @@ function barApply(){
   if(!LS.get('progreso_v1_antes_barra'))LS.set('progreso_v1_antes_barra',undo);   // copia interna de seguridad
   C.forEach(ex=>{
     const bar=barOf(ex);
-    wSes(ex).forEach(e=>{if(!BARC.skip.has(e.id))e.sets.forEach(x=>{if(x.w>0)x.w=toTotal(x.w,bar);});});
-    ex.bar=bar;ex.tot=1;
+    convert(ex,bar,new Set(wSes(ex).filter(e=>!BARC.skip.has(e.id)).map(e=>e.id)));
   });
   T.forEach(ex=>{if(ex.bar==null)ex.bar=isBar(ex)?10:0;});
   S.plan.kg=1;
@@ -2770,7 +2870,7 @@ function infoHTML(ex,prev,bw){
   const basic=isBasic(ex,DAYS[dayT($('date').value)].f),[a,b]=exRange(ex),tip=tipFor(ex),fid=figFor(ex),secs=ex.unit==='s',W=lastDef(ex,1)[0];
   const li=(k,h)=>'<div class="inf-l">'+ic(k)+'<span>'+h+'</span></div>',wu=basic&&!bw?warmTxt(W):'';
   return '<details class="fold inf"><summary>'+ic('info')+'Objetivo y técnica</summary>'+
-    '<div class="inf-f"><div class="fg">'+figSVG(fid,true)+'</div><div><div class="mu">'+esc(FIG[fid].mu||CATS[ex.cat].label)+'</div><button type="button" class="linkbtn" data-act="fig-pick" data-ex="'+esc(ex.id)+'">'+ic('image')+'Cambiar imagen</button></div></div>'+
+    '<div class="inf-f"><div class="fg" data-act="fig-big" data-ex="'+esc(ex.id)+'">'+figSVG(fid,true)+'</div><div><div class="mu">'+esc(FIG[fid].mu||CATS[ex.cat].label)+'</div><button type="button" class="linkbtn" data-act="fig-pick" data-ex="'+esc(ex.id)+'">'+ic('image')+'Cambiar imagen</button></div></div>'+
     li('target','<b>'+(basic?MAX_SETS:3)+' series × '+a+'–'+b+(secs?' segundos':' reps')+'</b>')+
     (prev?li('up','Para progresar: '+target(prev,ex,bw)):'')+
     (wu?li('flame','Aproximación (márcalas como A): '+esc(wu)):'')+
@@ -2827,25 +2927,27 @@ function addSetRow(s){
   const box=$('sets'),div=document.createElement('div');
   div.className='set'+(s&&s.wu?' wu':'');
   div.innerHTML='<button type="button" class="n"></button>'+
-    '<input type="text" inputmode="decimal" placeholder="kg" value="'+(s&&s.w!=null?fmtW(s.w):'')+'" aria-label="Peso en kg">'+
+    '<input type="text" inputmode="decimal" placeholder="kg" aria-label="Peso en kg">'+
     '<input type="text" inputmode="numeric" placeholder="'+(s&&s.ph?esc(s.ph):'reps')+'" value="'+(s&&s.r!=null?s.r:'')+'" aria-label="Repeticiones'+(s&&s.ph?' (objetivo '+esc(s.ph)+')':'')+'">'+
-    '<button class="x" type="button" aria-label="Quitar serie">×</button><div class="prv"></div>';
+    '<button class="x" type="button" aria-label="Quitar serie">×</button><div class="eq"></div><div class="prv"></div>';
   if(s&&s.w!=null)div.querySelector('input').dataset.def=s.def!=null?s.def:s.w;
   if(s&&s.top)box.insertBefore(div,box.firstChild);else box.appendChild(div);
+  if(s&&s.w!=null)setW(div.querySelector('input'),s.w);
   renumber();return div;
 }
 /* ---------- Al poner un peso, las series siguientes se ponen en ese mismo peso, nunca por debajo (27/12/2026) ----------
+   Se compara siempre el peso total (getW / setW), aunque en pantalla escribas lo de un lado.
    L = [[peso, reps]…] de las series efectivas. data-def = peso de la última vez; data-man = peso puesto por ti (o serie ya apuntada).
    · Serie sin tocar: copia el peso; si en la última sesión subía un escalón (pirámide), lo conserva mientras no quede por debajo.
    · Serie que ya habías puesto o apuntado: solo cambia si se quedaba por debajo.
    Las series anteriores no cambian nunca, y al corregir un registro ya guardado no se toca ninguna otra serie. */
 function carryRest(L,i){
   const w=L[i][0];
-  let cur=w.value.trim()===''?null:num(w.value),cd=num(w.dataset.def);
+  let cur=w.value.trim()===''?null:getW(w),cd=num(w.dataset.def);
   for(let j=i+1;j<L.length;j++){
     const x=L[j][0],def=num(x.dataset.def),man=x.dataset.man;
     const v=man!=null?Math.max(num(man),cur||0):cur==null?def:def>cd?Math.max(def,cur):cur;
-    x.value=v>0?fmtW(v):'';
+    setW(x,v>0?v:null);
     if(cur!=null||man!=null)cur=v;
     cd=def;
   }
@@ -2853,8 +2955,8 @@ function carryRest(L,i){
 function carryW(inp,L){
   const i=L.findIndex(p=>p[0]===inp||p[1]===inp);if(i<0||editingId)return;
   const [w,r]=L[i],has=w.value.trim()!=='';
-  if(inp===r){if(has&&r.value.trim()!==''&&w.dataset.man==null)w.dataset.man=w.value;return;}
-  if(has)w.dataset.man=w.value;else delete w.dataset.man;
+  if(inp===r){if(has&&r.value.trim()!==''&&w.dataset.man==null)w.dataset.man=getW(w);return;}
+  if(has)w.dataset.man=getW(w);else delete w.dataset.man;
   carryRest(L,i);
 }
 const setPairs=()=>[...$('sets').children].filter(d=>!d.classList.contains('wu')).map(d=>d.querySelectorAll('input'));
@@ -2885,7 +2987,7 @@ $('sets').addEventListener('click',e=>{
     /* La primera serie pasa a aproximación: su peso ya no manda en las demás, que vuelven al de la última vez */
     const L=setPairs();
     if(!editingId&&row.classList.contains('wu')&&L.length&&row.nextElementSibling===L[0][0].closest('.set')&&L[0][0].dataset.man==null){
-      const d=num(L[0][0].dataset.def);if(d>0){L[0][0].value=fmtW(d);carryRest(L,0);}
+      const d=num(L[0][0].dataset.def);if(d>0){setW(L[0][0],d);carryRest(L,0);}
     }
   }
   renderLive();
@@ -2894,7 +2996,7 @@ $('sets').addEventListener('input',e=>{carryW(e.target,setPairs());renderLive();
 function readSets(){
   return [...$('sets').children].map(d=>{
     const [wi,ri]=d.querySelectorAll('input');
-    const o={w:Math.max(0,num(wi.value)),r:Math.round(num(ri.value))};
+    const o={w:Math.max(0,getW(wi)),r:Math.round(num(ri.value))};
     if(d.classList.contains('wu'))o.wu=true;
     return o;
   }).filter(s=>s.r>0);
@@ -2919,7 +3021,7 @@ $('addSet').addEventListener('click',()=>{
   if(effRows()>=MAX_SETS){const d=addSetRow({wu:true,top:true});d.querySelector('input').focus();renderLive();return;}
   const last=[...$('sets').children].slice(-1)[0];
   let s=null;
-  if(last){const [wi,ri]=last.querySelectorAll('input');s={w:wi.value===''?null:num(wi.value),r:ri.value===''?null:Math.round(num(ri.value)),def:wi.dataset.def};}
+  if(last){const [wi,ri]=last.querySelectorAll('input');s={w:wi.value===''?null:getW(wi),r:ri.value===''?null:Math.round(num(ri.value)),def:wi.dataset.def};}
   const d=addSetRow(s);d.querySelector('input').focus();renderLive();
 });
 function goNewExercise(){
@@ -3035,7 +3137,8 @@ $('saveBtn').addEventListener('click',()=>{
   if(!sets.length){toast('Añade al menos una serie con reps');return;}
   const date=$('date').value||todayISO();
   let id=editingId,wasEdit=!!editingId;
-  if(!wasEdit&&$('barKg')){const v=num($('barKg').value),x=exById(exId);if($('barKg').value.trim()!==''&&v<=BAR_MAX)x.bar=Math.max(0,v);else if(x.bar==null)x.bar=defBar();}   // la barra de hoy, para la próxima vez
+  const bv=$('barKg')?barNow():null,bx=exById(exId);
+  if(bv!=null&&bv<=BAR_MAX&&!wasEdit)bx.bar=bv;   // la barra de hoy, para la próxima vez
   fixDay(date);
   const cur=id?S.entries.find(x=>x.id===id):null;
   if(cur)Object.assign(cur,{date,exId,sets,note:$('note').value.trim()});
@@ -3043,6 +3146,7 @@ $('saveBtn').addEventListener('click',()=>{
     id=uid();wasEdit=false;
     S.entries.push({id,date,exId,sets,note:$('note').value.trim(),created:Date.now()});
   }
+  if(bv!=null&&bv<=BAR_MAX)S.entries.find(x=>x.id===id).bar=bv;
   planSync();   // por si al editar has cambiado un registro de día
   if(!save())return;
   const m=derive().info[id],ex=exById(exId);
@@ -3248,7 +3352,7 @@ function renderLifts(R){
   const row=({ex,p,bw,mk})=>{
     const u=bw?(ex.unit==='s'?'s':'reps'):'kg',f=v=>bw?String(Math.round(v)):mk==='e1'?fmt1(v):fmtW(v);
     const v0=d.info[p.base.id][mk],v1=d.info[p.last.id][mk],dir=p.pct==null?'flat':dirOf(p.pct);
-    return '<button type="button" class="lift" data-act="pg-ex" data-ex="'+esc(ex.id)+'"><span class="mfig">'+figSVG(figFor(ex))+'</span>'+
+    return '<button type="button" class="lift" data-act="pg-ex" data-ex="'+esc(ex.id)+'"><span class="mfig" data-act="fig-big" data-ex="'+esc(ex.id)+'">'+figSVG(figFor(ex))+'</span>'+
       '<span class="lf-m"><span class="lf-n">'+esc(ex.name)+'</span><span class="lf-v">'+(p.pct==null?f(v1)+' '+u+' · 1 sesión':f(v0)+' → <b>'+f(v1)+'</b> '+u)+'</span></span>'+
       '<span class="lf-d '+dir+'">'+(p.pct==null?'—':dir==='flat'?'= igual':arrowOf(p.pct)+' '+fmtDiff(v1-v0)+' '+u+'<small>'+fmtPct(p.pct)+'</small>')+'</span></button>';
   };
@@ -3396,7 +3500,8 @@ function pickFig(f){
 }
 $('gallery').addEventListener('click',e=>{if(e.target===$('gallery'))closeGallery();});
 $('altSheet').addEventListener('click',e=>{if(e.target===$('altSheet'))closeAlt();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('gallery').hidden)closeGallery();if(!$('altSheet').hidden)closeAlt();if(!$('dupSheet').hidden)closeDup();if(!$('barSheet').hidden)closeBar();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('gallery').hidden)closeGallery();if(!$('altSheet').hidden)closeAlt();if(!$('dupSheet').hidden)closeDup();if(!$('barSheet').hidden)closeBar();if(!$('zoom').hidden)closeZoom();});
+$('zoom').addEventListener('click',e=>{if(e.target===$('zoom'))closeZoom();});
 $('barSheet').addEventListener('click',e=>{if(e.target===$('barSheet'))closeBar();});
 $('dupSheet').addEventListener('click',e=>{if(e.target===$('dupSheet'))closeDup();});
 $('exName').addEventListener('input',()=>{if(!formFig)renderFormFig();});
@@ -3424,7 +3529,7 @@ function renderExercises(){
         const last=list[list.length-1];
         const vals=list.filter(x=>!d.info[x.id].skip).map(x=>d.info[x.id].top);   // peso máximo (18/12/2026; antes, carga total)
         const pct=vals.length>1&&vals[0]>0?(vals[vals.length-1]-vals[0])/vals[0]:null;
-        h+='<div class="item" data-id="'+esc(e.id)+'"><div class="ex-row"><button type="button" class="tfig" data-act="fig-pick" data-ex="'+esc(e.id)+'" aria-label="Cambiar imagen de '+esc(e.name)+'">'+figSVG(figFor(e))+'</button><div class="main"><div class="nm">'+esc(e.name)+'</div>'+
+        h+='<div class="item" data-id="'+esc(e.id)+'"><div class="ex-row"><button type="button" class="tfig" data-act="fig-big" data-ex="'+esc(e.id)+'" aria-label="Ver en grande: '+esc(e.name)+'">'+figSVG(figFor(e))+'</button><div class="main"><div class="nm">'+esc(e.name)+'</div>'+
           '<div class="sub">'+(list.length?plural(list.length,'sesión','sesiones')+' · última '+esc(setTxt(d.info[last.id].best,bw,e)):'Sin registros')+(e.unit==='s'?' · en segundos':' · '+rmin+'–'+rmax+' reps')+'</div></div>'+
           '<div class="side">'+spark(vals.slice(-12),72,24)+(pct!=null?'<span class="pct '+dirOf(pct)+'">'+arrowOf(pct)+' '+fmtPct(pct)+'</span>':'')+'</div></div>'+
           '<div class="acts">'+(list.length?'<button class="btn small" data-act="ex-prog">'+ic('chart')+'Progreso</button>':'')+'<button class="btn small" data-act="ex-edit">'+ic('pencil')+'Editar</button><button class="btn small danger" data-act="ex-del" aria-label="Borrar '+esc(e.name)+'">'+ic('trash')+'</button>'+prefHTML(e.name)+'</div>'+
@@ -3784,6 +3889,17 @@ document.addEventListener('click',ev=>{
     /* Pasar a peso total */
     case 'bar-open':openBar(el.dataset.ex);break;
     case 'bar-close':closeBar();break;
+    case 'bar-mode':setMode(el.dataset.v);break;
+    case 'bar-is-tot':{const ex=exById(el.dataset.ex);if(!ex)break;ex.bar=defBar();if(!save())return;renderBar();renderLive();break;}
+    case 'conv-ok':delete S.plan.conv;if(!save())return;renderDayCard();placeForm();break;
+    case 'conv-fix':{
+      if(typedNow()){toast('Guarda antes el ejercicio que estás apuntando');break;}
+      const L=convOf();L.forEach(c=>unconvert(exById(c.x),new Set(c.e)));delete S.plan.conv;
+      if(!save())return;
+      resetForm();openBar();
+      L.forEach(c=>{BARC.how[c.x]='side';wSes(exById(c.x)).forEach(e=>{if(!c.e.includes(e.id))BARC.skip.add(e.id);});});
+      renderBarC();break;
+    }
     case 'bar-how':{const x=el.dataset.ex,v=el.dataset.v;if(BARC.how[x]===v)delete BARC.how[x];else BARC.how[x]=v;const c=el.closest('.dup-g');c.outerHTML=barCard(exById(x));barGoSync();break;}
     case 'bar-ses':{const x=el.dataset.e;if(BARC.skip.has(x))BARC.skip.delete(x);else BARC.skip.add(x);BARC.op=el.dataset.ex;el.closest('.dup-g').outerHTML=barCard(exById(el.dataset.ex));break;}
     case 'bar-go':barApply();break;
@@ -3820,7 +3936,9 @@ document.addEventListener('click',ev=>{
       if(!confirm('¿Borrar las medidas del '+fmtShort(id)+'?'))return;
       S.measures=S.measures.filter(m=>m.date!==id);save();renderProg();break;
     case 'ex-edit':startExEdit(id);break;
-    case 'fig-pick':{const ex=exById(el.dataset.ex);if(ex)openGallery({mode:'ex',id:ex.id},ex.fig||null);break;}
+    case 'fig-big':openZoom(el);break;
+    case 'zoom-close':closeZoom();break;
+    case 'fig-pick':{if(!$('zoom').hidden)closeZoom();const ex=exById(el.dataset.ex);if(ex)openGallery({mode:'ex',id:ex.id},ex.fig||null);break;}
     case 'fig-pick-form':openGallery({mode:'form'},formFig);break;
     case 'gal-close':closeGallery();break;
     case 'wk-day':toggleWeekDay(el.dataset.d);break;
